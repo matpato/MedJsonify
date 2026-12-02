@@ -2,8 +2,8 @@
 #                                                                             #  
 # @file: tasks.py                                                             #  
 # @description: Task functions for Airflow DAG workflow                       #
-# @date: May 2025                                                             #
-# @version: 2.0                                                               #  
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #  
 #                                                                             #  
 # This module contains all task functions that are called by Airflow DAGs.    #
 # It implements the complete data processing pipeline from downloading data   #
@@ -21,7 +21,6 @@ from utils.config import DAGConfig
 from NER.Biomedical_preprocessing import BiomedicalPreprocessor
 from NER.standalone_bioner import StandaloneBioNER
 from NER.logging_config import setup_logging
-from airflow.models.variable import Variable
 
 # OBJECTIVE: Initialize configuration
 # Load all configuration parameters for the DAG tasks
@@ -37,6 +36,7 @@ def initialize_airflow_variables(**kwargs):
     
     Sets up notification emails and other Airflow variables needed across DAGs.
     """
+    from airflow.models.variable import Variable   # imported here: tasks.py also runs without Airflow
     config = DAGConfig()
     
     # Set notification email from config
@@ -92,7 +92,7 @@ def extract_xml_files_task(**kwargs):
     This task copies relevant files (XML, CSV, TXT) from their source directories
     to the appropriate destination directories for further processing.
     """
-    from upload.extract_files import copy_files, get_previous_month_csv_pattern
+    from upload.extract_files import get_previous_month_csv_pattern, copy_dailymed_snapshot
     from upload.upload_loader import UploadLoader
     
     # OBJECTIVE: Initialize configuration
@@ -119,7 +119,10 @@ def extract_xml_files_task(**kwargs):
     
     logging.info(f"Processing {len(file_filenames)} file(s) from filename.txt")
     
-    # OBJECTIVE: Process each file according to its source type
+    # OBJECTIVE: Process each file according to its source type.
+    # DailyMed updates are collected here and copied together after the loop,
+    # so that ONE file per label (setId) is kept over the whole snapshot.
+    dailymed_updates = {}
     for i, filename in enumerate(file_filenames):
         # Determine source type based on filename pattern
         if 'purplebook' in filename.lower():
@@ -162,7 +165,7 @@ def extract_xml_files_task(**kwargs):
                 logging.warning(f"File not found: {src_file}")
         
         elif source_type == 'dailymed':
-            # For dailymed: structure is dm_spl_monthly_update_XXX/prescription/*.xml
+            # For dailymed: structure is dm_spl_monthly_update_XXX/prescription/<date>_<setId>/*.xml
             if source_paths[idx] == '.':
                 src_directory = os.path.join(downloads_dir, base_dir)
             else:
@@ -175,10 +178,21 @@ def extract_xml_files_task(**kwargs):
                 logging.warning(f"Source directory does not exist: {src_directory}")
                 continue
             
-            # Copy files using the configured pattern (*.xml from prescription folder only)
-            logging.info(f"Copying {file_patterns[idx]} files from {src_directory} to {dest_directories[idx]}")
-            copy_files(src_directory, dest_directories[idx], file_patterns[idx])
-    
+            # Labels are in prescription/<YYYYMMDD>_<setId>/<documentId>.xml;
+            # collected now, selected and copied after the loop
+            dailymed_updates[base_dir] = src_directory
+
+    # OBJECTIVE: DailyMed - keep one SPL file per setId over all updates (highest
+    # versionNumber, then latest effectiveTime, then newest update), copied into
+    # one flat folder per update: <dest>/<update>/<documentId>.xml.
+    # The choice is recorded in <dest>/selected_labels.csv.
+    if dailymed_updates:
+        idx = selected_directories.index('dailymed')
+        summary = copy_dailymed_snapshot(dailymed_updates, dest_directories[idx])
+        logging.info(f"DailyMed selection: {summary}")
+        if summary['labels'] == 0:
+            raise RuntimeError(f"No DailyMed SPL files found in {list(dailymed_updates.values())}")
+
     logging.info("File extraction complete")
 
 
@@ -203,10 +217,10 @@ def convert_files_to_json_task(**kwargs):
         folder_path = Path(folder)
         if not folder_path.exists():
             continue
-        for filename in os.listdir(folder_path):
-            if not filename.lower().endswith(TEXT_EXTENSIONS):
+        for filepath in sorted(folder_path.rglob('*')):        # includes monthly subfolders
+            if not filepath.is_file() or not filepath.name.lower().endswith(TEXT_EXTENSIONS):
                 continue
-            filepath = folder_path / filename
+            filename = filepath.name
             with open(filepath, 'rb') as f:
                 raw = f.read()
             try:
@@ -263,7 +277,8 @@ def setup_ontologies_task(**kwargs):
     active_ontologies = config.get_active_ontologies()
     logging.info(f"Active ontologies: {active_ontologies}")
     
-    # Setup each ontology
+    # Setup each ontology; any failure (including an empty lexicon) fails the task
+    failed = []
     for onto_name in active_ontologies:
         # Get ontology configuration
         onto_config = config.get_ontology_config(onto_name)
@@ -284,13 +299,23 @@ def setup_ontologies_task(**kwargs):
             skip_if_exists=(config.update != '1')
         )
         
-        if result:
-            logging.info(f"{onto_name} ready")
+        if result and ner.lexicon_size(onto_config['name']) > 0:
+            logging.info(f"{onto_name} ready ({ner.lexicon_size(onto_config['name']):,} terms)")
         else:
-            logging.warning(f"Failed to setup {onto_name}")
+            logging.error(f"Failed to setup {onto_name}")
+            failed.append(onto_name)
     
     # Show configured ontologies
     ner.show_ontologies()
+    if failed:
+        raise RuntimeError(f"Ontology setup failed for: {', '.join(failed)}")
+
+    # Files derived from the ontologies (HPO phenotype list, ORDO/HPO -> DO
+    # equivalences): rebuilt when missing or older than the ontology files.
+    # Before v3 only standalone/fetch_ontologies.py built them.
+    from NER.ontology_extras import rebuild_derived_files
+    rebuilt = rebuild_derived_files(config.ontology_data_dir, force=(config.update == '1'))
+    logging.info(f"Derived ontology files rebuilt: {rebuilt or 'none (up to date)'}")
     
     logging.info("\nOntology setup complete")
 
@@ -517,6 +542,29 @@ def validate_results_task(**kwargs):
 # DATABASE LOADING TASKS
 # -------------------------------------------------------------------------------------------
 
+def clear_neo4j_database(uri, user, password, batch=10000):
+    """Delete all nodes and relationships, in batches; logs the counts before and after."""
+    from neo4j import GraphDatabase
+    driver = GraphDatabase.driver(uri, auth=(user, password))
+    try:
+        with driver.session() as s:
+            n_before = s.run("MATCH (n) RETURN count(n) AS n").single()["n"]
+            r_before = s.run("MATCH ()-[r]->() RETURN count(r) AS n").single()["n"]
+            logging.info(f"Neo4j before clearing: {n_before} nodes, {r_before} relationships")
+            while True:
+                deleted = s.run(
+                    "MATCH (n) WITH n LIMIT $b DETACH DELETE n RETURN count(*) AS d", b=batch
+                ).single()["d"]
+                if deleted == 0:
+                    break
+            n_after = s.run("MATCH (n) RETURN count(n) AS n").single()["n"]
+            if n_after:
+                raise RuntimeError(f"Neo4j still has {n_after} nodes after clearing")
+            logging.info("Neo4j cleared: 0 nodes")
+    finally:
+        driver.close()
+
+
 def send_to_neo4j_task(**kwargs):
     """
     Send processed data to Neo4j graph database.
@@ -528,6 +576,14 @@ def send_to_neo4j_task(**kwargs):
     
     # OBJECTIVE: Initialize Neo4j connection
     logging.info("Starting the task of sending to Neo4j")
+    # OBJECTIVE: start from an empty database, so the graph holds exactly this build
+    # (set clear_before_load = false under [neo4j] in the Neo4j ini to keep old data)
+    if config.config_neo4j.getboolean('neo4j', 'clear_before_load', fallback=True):
+        clear_neo4j_database(
+            uri=config.config_neo4j['neo4j']['uri'],
+            user=config.config_neo4j['neo4j']['user'],
+            password=config.config_neo4j['neo4j']['password'],
+        )
     neo4j_handler = Neo4jHandler(
         uri=config.config_neo4j['neo4j']['uri'],
         user=config.config_neo4j['neo4j']['user'],
@@ -596,4 +652,3 @@ def export_graph_task(**kwargs):
         logging.info(f"  {name}: {info['rows']} rows -> {info['path']}")
 
     logging.info("Graph export complete")
-

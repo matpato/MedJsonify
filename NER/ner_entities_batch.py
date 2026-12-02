@@ -1,3 +1,16 @@
+###############################################################################
+#                                                                             #
+# @file: ner_entities_batch.py                                                #
+# @description: Batch NER over all JSON files (4 files in parallel)           #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# Each file is processed on its own: an error in one file (e.g. a timeout of  #
+# extract_entities.sh) marks that file as failed, and the others go on.       #
+# Ontology URLs come from bioner.ini (the same as the setup_ontologies task); #
+# a failed ontology setup stops the run.                                      #
+#                                                                             #
+###############################################################################
 """
 Named Entities Batch Processing (Updated for Standalone NER)
 ============================
@@ -205,35 +218,24 @@ def setup_ontologies(ner: StandaloneBioNER, active_lexicons: List[str],
         update (bool): Whether to update/reprocess ontologies
         metrics (NERMetrics, optional): Collector for download times and results
     """
-    # Pinned releases, so that every run uses the same ontology versions
-    hpo = {
-        'url': 'http://purl.obolibrary.org/obo/hp/releases/2025-05-06/hp.owl',
-        'name': 'hpo',
-        'type': 'owl',
-        'description': 'Human Phenotype Ontology (2025-05-06)'
-    }
-    ontology_configs = {
-        'doid': {
-            'url': 'http://purl.obolibrary.org/obo/doid/releases/2025-05-30/doid.owl',
-            'name': 'doid',
-            'type': 'owl',
-            'description': 'Disease Ontology (2025-05-30)'
-        },
-        'chebi': {
-            'url': 'http://purl.obolibrary.org/obo/chebi/244/chebi.owl',
-            'name': 'chebi',
-            'type': 'owl',
-            'description': 'ChEBI - Chemical Entities (release 244)'
-        },
-        'hp': hpo,
-        'hpo': hpo,   # alias for hp
-        'ordo': {
-            'url': 'https://www.orphadata.com/data/ontologies/ordo/last_version/ORDO_en_4.7.owl',
-            'name': 'ordo',
-            'type': 'owl',
-            'description': 'Orphanet Rare Disease Ontology (4.7)'
-        },
-    }
+    # Ontology URLs: from bioner.ini, the same place the Airflow task
+    # setup_ontologies reads them, so the two can never use different releases.
+    # (Before v3 they were also written here, and differed: ChEBI here was the
+    # unversioned "latest" chebi_lite.owl.)
+    try:
+        from utils.config import DAGConfig
+    except ImportError as e:
+        raise RuntimeError("utils.config (bioner.ini) is needed for the ontology URLs; "
+                           "run with the repository's dags folder on PYTHONPATH") from e
+    cfg = DAGConfig()
+    ontology_configs = {}
+    for key in ('doid', 'chebi', 'hpo', 'ordo'):
+        c = cfg.get_ontology_config(key)
+        if c:
+            ontology_configs[key] = {'url': c['url'], 'name': c['name'], 'type': 'owl',
+                                     'description': c.get('description')}
+    if 'hpo' in ontology_configs:
+        ontology_configs['hp'] = ontology_configs['hpo']      # alias
 
     print("\n" + "=" * 60)
     print("Setting up ontologies...")
@@ -246,8 +248,7 @@ def setup_ontologies(ner: StandaloneBioNER, active_lexicons: List[str],
             continue   # e.g. a trailing comma in the ini
 
         if lexicon_lower not in ontology_configs:
-            print(f"WARNING: Unknown ontology '{lexicon}', skipping")
-            continue
+            raise RuntimeError(f"Active ontology '{lexicon}' has no URL in bioner.ini")
 
         config = ontology_configs[lexicon_lower]
         if config['name'] in done:   # 'hp' and 'hpo' are the same ontology
@@ -274,10 +275,19 @@ def setup_ontologies(ner: StandaloneBioNER, active_lexicons: List[str],
         if metrics:
             metrics.record_ontology_download(config['name'], bool(result), time.time() - start)
 
-        if result:
-            print(f"{lexicon.upper()} ready")
+        if result and ner.lexicon_size(config['name']) > 0:
+            print(f"{lexicon.upper()} ready ({ner.lexicon_size(config['name']):,} terms)")
         else:
-            print(f"Failed to setup {lexicon.upper()}")
+            raise RuntimeError(f"Failed to set up {lexicon.upper()} (empty or missing lexicon)")
+
+    # Files derived from the ontologies (HPO phenotype list, ORDO/HPO -> DO
+    # equivalences), as in the Airflow task setup_ontologies
+    try:
+        from .ontology_extras import rebuild_derived_files
+    except ImportError:
+        from ontology_extras import rebuild_derived_files
+    rebuilt = rebuild_derived_files(ner.data_dir, force=update)
+    print(f"Derived ontology files rebuilt: {rebuilt or 'none (up to date)'}")
 
     print("\n" + "=" * 60)
     print("Ontology setup complete")
@@ -406,8 +416,6 @@ def main(active_lexicon: List[str],
           f"contraindication pairs: {s['drug_disease_contraindications']}")
     
     
-
-
 if __name__ == '__main__':
     # Load configuration
     config = configparser.ConfigParser()
@@ -420,11 +428,20 @@ if __name__ == '__main__':
     config.read(config_file)
     
     # Extract configuration
-    active_lexicons = [x.strip() for x in config.get('ONTO', 'active_lexicons').split(',')]
+    active_lexicons = [x.strip() for x in config.get('ONTO', 'active_lexicons').split(',') if x.strip()]
     update = config.get('ONTO', 'update', fallback='0')
     
-    input_dir = config.get('PATH', 'input_json_dir')
-    output_dir = config.get('PATH', 'preprocessing_output_dir')
+    # Same folders as the Airflow task ner_process_task: the PREPROCESSED text in,
+    # the entities out (before v3 this read the raw JSON and wrote into the
+    # preprocessing folder). Section/key names: as in utils/config.py.
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from utils.config import DAGConfig
+        _cfg = DAGConfig()
+        input_dir, output_dir = _cfg.preprocessing_output_dir, _cfg.output_folder
+    except Exception as e:
+        print(f"ERROR: could not read the folders from utils/config.py: {e}")
+        sys.exit(1)
     data_dir = config.get('STANDALONE_NER', 'data_dir')
     scripts_dir = config.get('STANDALONE_NER', 'scripts_dir')
     drugbank_file = config.get('PATH', 'drugbank_file', 

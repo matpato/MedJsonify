@@ -1,0 +1,41 @@
+diff --git a/src/jsonifyer/converter/python_converter.py b/src/jsonifyer/converter/python_converter.py
+index e08e0a42..a1fd5b52 100644
+--- a/src/jsonifyer/converter/python_converter.py
++++ b/src/jsonifyer/converter/python_converter.py
+@@ -11,6 +11,23 @@ from .xslt_converter import apply_xslt_to_xml
+ 
+ logger = logging.getLogger(__name__)
+ 
++
++def _pair_value(element, path, namespaces):
++    """
++    Value of `path` relative to `element`, for the `pairs` option:
++      '@attr'              attribute of the element itself  (e.g. '@classCode')
++      'a/b/@attr'          attribute of a child element      (e.g. 'ingredientSubstance/code/@code')
++      'a/b'                text of a child element           (e.g. 'ingredientSubstance/name')
++    """
++    if path.startswith('@'):
++        return element.attrib.get(path[1:])
++    if '/@' in path:
++        child_path, attr = path.rsplit('/@', 1)
++        child = element.find(child_path, namespaces)
++        return child.attrib.get(attr) if child is not None else None
++    child = element.find(path, namespaces)
++    return ''.join(child.itertext()).strip() if child is not None else None
++
+ def set_nested_value(d, keys, value):
+     # Handles nested dictionary creation with array support
+     # For keys ending with '[]', creates or appends to arrays
+@@ -243,11 +260,7 @@ def parse_xml_to_json(
+                     for sub in generic_elem:
+                         dict_to_append = {}
+                         for alpha_i, alpha in enumerate([x[-1] for x in list(pairs.values())]):
+-                            if len(alpha.split("/")) == 1:
+-                                dict_to_append[tagg[alpha_i]] = ''.join(sub.find(alpha, extra_ns).itertext()).strip() if sub.find(alpha, extra_ns) is not None else None
+-                            else:
+-                                to_search = alpha.split("/")
+-                                dict_to_append[tagg[alpha_i]] = sub.find(to_search[0], extra_ns).attrib.get(to_search[1][1:]) if sub.find(to_search[0], extra_ns) is not None else None
++                            dict_to_append[tagg[alpha_i]] = _pair_value(sub, alpha, extra_ns)
+                         result[tag].append(dict_to_append)
+                 # Remove duplicates while preserving order
+                 s = set()

@@ -336,8 +336,8 @@ extract_version() {
 
     # OWL: <owl:versionIRI rdf:resource="..."/> and <owl:versionInfo>...</owl:versionInfo>
     local version_iri version_info data_version
-    version_iri=$(printf '%s\n' "$header" | grep -o '<owl:versionIRI[^>]*rdf:resource="[^"]*"' | head -n 1 | sed 's/.*rdf:resource="\([^"]*\)".*/\1/')
-    version_info=$(printf '%s\n' "$header" | grep -o '<owl:versionInfo[^>]*>[^<]*<' | head -n 1 | sed 's/<owl:versionInfo[^>]*>\([^<]*\)</\1/')
+    version_iri=$(printf '%s\n' "$header" | grep -oE '<(owl:)?versionIRI[^>]*rdf:resource="[^"]*"' | head -n 1 | sed 's/.*rdf:resource="\([^"]*\)".*/\1/')
+    version_info=$(printf '%s\n' "$header" | grep -oE '<(owl:)?versionInfo[^>]*>[^<]*<' | head -n 1 | sed -E 's/<(owl:)?versionInfo[^>]*>([^<]*)</\2/')
     # OBO: data-version: ...
     data_version=$(printf '%s\n' "$header" | grep -m 1 '^data-version:' | sed 's/^data-version:[[:space:]]*//')
 

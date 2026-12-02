@@ -2,8 +2,8 @@
 #                                                                             #  
 # @file: knowledge_graph.py                                                   #  
 # @description: Neo4j knowledge graph creation for pharmaceutical data        #
-# @date: May 2025                                                             #
-# @version: 2.0                                                               #  
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #  
 #                                                                             #  
 # This module handles the creation of a pharmaceutical knowledge graph in     #
 # Neo4j. It processes JSON data containing drug and disease information,      #
@@ -31,6 +31,11 @@ EXCLUDED_DISEASE_IDS = {
     "Orphanet_168345",    # matched "insulin"
     "Orphanet_467238",    # matched "proton pump"
     "HP:0032940",         # matched "dissociation" (chemical sense in labels)
+    # ORDO synonyms that are ordinary words once the text is lower-cased
+    "Orphanet_566703",    # matched "not"
+    "Orphanet_118666",    # matched "type"
+    "Orphanet_509260",    # matched "sharp"
+    "Orphanet_118032",    # matched "pox"
 }
 
 # Short mentions: after lower-casing, a single word of up to 4 letters is
@@ -54,6 +59,12 @@ def is_excluded_disease(item):
             and re.fullmatch(r"[a-z0-9]+", mention) is not None
             and mention not in SHORT_DISEASE_WORDS)
 
+# Active ingredients: SPL class codes ACTIB, ACTIM, ACTIR (database/spl_rules.py)
+try:
+    from database.spl_rules import is_active
+except ImportError:
+    from spl_rules import is_active
+
 # Relationship types, as named in the paper
 REL_INDICATION = "has_indication"
 REL_CONTRAINDICATION = "has_contraindication"
@@ -75,6 +86,13 @@ class Neo4jHandler:
     administration routes and approval years, and the relationships
     has_indication, has_contraindication, has_administration and
     has_approved_year between them.
+
+    Provenance (v3): every has_indication / has_contraindication relationship
+    carries set_ids, the DailyMed labels (SPL setId) it was extracted from, and
+    each label is a :Label node (set_id, document_id, version, effective_time,
+    source_update, retrieved). Label nodes are not linked to the graph, so the
+    drug-disease graph and its exports are unchanged; graph_export.py writes
+    the provenance files from them.
     """
 
     def __init__(self, uri, user, password):
@@ -92,7 +110,8 @@ class Neo4jHandler:
     def create_constraints(self):
         """Uniqueness constraints (Neo4j 5 syntax; Neo4j 4.x syntax as fallback)."""
         constraints = (("drug_id", "Drug", "id"), ("disease_id", "Disease", "id"),
-                       ("route_name", "AdminRoute", "name"), ("year_value", "ApprovalYear", "year"))
+                       ("route_name", "AdminRoute", "name"), ("year_value", "ApprovalYear", "year"),
+                       ("label_set_id", "Label", "set_id"))
         with self.driver.session() as session:
             for name, label, prop in constraints:
                 try:
@@ -134,49 +153,98 @@ class Neo4jHandler:
                 MERGE (d)-[:{REL_ADMINISTRATION}]->(r)
                 """, route=r, drug_id=drug_id)
 
-    def create_approval_year(self, year, drug_id):
-        """Link a drug to its approval year (stored as an integer)."""
+    def create_approval_year(self, year, drug_id, before_1982=False):
+        """
+        Link a drug to its approval year: the EARLIEST approval of the drug over
+        all its products and sources (its first approval in the US). One
+        has_approved_year per drug; an earlier year replaces a later one.
+
+        before_1982: the Orange Book gives "Approved Prior to Jan 1, 1982" without
+        a year. Such a drug's first approval is before 1982 with no exact year:
+        the drug gets approved_before_1982 = true and NO year link (a later
+        dated product must not become its "first approval").
+        """
         try:
             year = int(year) if year else None
         except (TypeError, ValueError):
             year = None
-        if not year:
-            return
         with self.driver.session() as session:
+            if before_1982:
+                session.run(f"""
+                MATCH (d:Drug {{id: $drug_id}})
+                SET d.approved_before_1982 = true
+                WITH d
+                OPTIONAL MATCH (d)-[r:{REL_APPROVED_YEAR}]->()
+                DELETE r
+                """, drug_id=drug_id)
+                return
+            if not year:
+                return
             session.run(f"""
-            MERGE (y:ApprovalYear {{year: $year}})
-            WITH y
             MATCH (d:Drug {{id: $drug_id}})
+            WHERE coalesce(d.approved_before_1982, false) = false
+            OPTIONAL MATCH (d)-[old:{REL_APPROVED_YEAR}]->(y0:ApprovalYear)
+            WITH d, collect(old) AS olds, min(y0.year) AS current
+            WHERE current IS NULL OR $year < current
+            FOREACH (r IN olds | DELETE r)
+            MERGE (y:ApprovalYear {{year: $year}})
             MERGE (d)-[:{REL_APPROVED_YEAR}]->(y)
             """, year=year, drug_id=drug_id)
 
-    def create_relationships(self, drug_id, indications, contraindications):
-        """has_indication / has_contraindication between a drug and diseases."""
+    def create_label(self, label):
+        """The DailyMed label (one per setId) a relation was extracted from."""
+        with self.driver.session() as session:
+            session.run("""
+            MERGE (l:Label {set_id: $set_id})
+            SET l.document_id = $document_id, l.version = $version,
+                l.effective_time = $effective_time, l.source_update = $source_update,
+                l.retrieved = $retrieved
+            """, set_id=label["set_id"], document_id=label.get("document_id"),
+                        version=label.get("version"), effective_time=label.get("effective_time"),
+                        source_update=label.get("source_update"), retrieved=label.get("retrieved"))
+
+    def create_relationships(self, drug_id, indications, contraindications, set_id=None):
+        """
+        has_indication / has_contraindication between a drug and diseases.
+        The label's setId is added to the relationship's set_ids (once), so a
+        pair found in several labels lists all of them.
+        """
         with self.driver.session() as session:
             for rel, items in ((REL_INDICATION, indications), (REL_CONTRAINDICATION, contraindications)):
                 for item in items:
                     session.run(f"""
                     MATCH (d:Drug {{id: $drug_id}}), (dis:Disease {{id: $dis_id}})
-                    MERGE (d)-[:{rel}]->(dis)
-                    """, drug_id=drug_id, dis_id=item["id"])
+                    MERGE (d)-[r:{rel}]->(dis)
+                    SET r.set_ids = CASE
+                        WHEN $set_id IS NULL OR $set_id IN coalesce(r.set_ids, [])
+                        THEN coalesce(r.set_ids, [])
+                        ELSE coalesce(r.set_ids, []) + $set_id END
+                    """, drug_id=drug_id, dis_id=item["id"], set_id=set_id)
 
-    def insert_data(self, drug, diseases, indications, contraindications):
+    def insert_data(self, drug, diseases, indications, contraindications, label=None):
         """
         Insert all data for a drug: the drug, its diseases (without the links
         removed by the ontology cleanup, is_excluded_disease), route(s),
-        approval year and relations.
+        approval year and relations. label: the DailyMed label the relations
+        come from (dict with set_id, document_id, version, effective_time,
+        source_update, retrieved), recorded as provenance; None for sources
+        without relations (Orange Book, Purple Book).
         """
         indications = [i for i in indications if not is_excluded_disease(i)]
         contraindications = [c for c in contraindications if not is_excluded_disease(c)]
         linked = {x["id"] for x in indications + contraindications}
         diseases = [d for d in diseases if d["id"] in linked]
 
+        set_id = (label or {}).get("set_id")
         self.create_drug(drug)
         for disease in diseases:
             self.create_disease(disease)
         self.create_admin_route(drug.get("admin_route"), drug["id"])
-        self.create_approval_year(drug.get("approval_year"), drug["id"])
-        self.create_relationships(drug["id"], indications, contraindications)
+        self.create_approval_year(drug.get("approval_year"), drug["id"],
+                                  before_1982=bool(drug.get("approved_before_1982")))
+        if set_id and (indications or contraindications):
+            self.create_label(label)
+        self.create_relationships(drug["id"], indications, contraindications, set_id=set_id)
 
 # -------------------------------------------------------------------------------------------- #
 # UTILITY FUNCTIONS FOR PROCESSING DATA
@@ -308,6 +376,16 @@ except ImportError:
 NON_THERAPEUTIC_ACTIVES = {"WATER", "ISOPROPYL ALCOHOL"}
 
 
+def _accepts_label(handler):
+    """True if handler.insert_data takes a 'label' argument (Neo4jHandler does)."""
+    import inspect
+    try:
+        params = inspect.signature(handler.insert_data).parameters
+    except (TypeError, ValueError):
+        return False
+    return 'label' in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
+
+
 def process_xml_file(file_path, neo4j_handler, active_only=True):
     """
     Process a JSON file (NER output) and load its data into Neo4j.
@@ -341,7 +419,7 @@ def process_xml_file(file_path, neo4j_handler, active_only=True):
             ingredients = [
                 ingredient for ingredient in data.get("ingredients", [])
                 if not active_only or (
-                    (ingredient.get("class_code") or "").upper().startswith("ACT")
+                    is_active(ingredient)
                     and (as_text(ingredient.get("name")) or "").upper() not in NON_THERAPEUTIC_ACTIVES)
             ]
             if not ingredients:
@@ -355,6 +433,16 @@ def process_xml_file(file_path, neo4j_handler, active_only=True):
             for disease_id, name in _disease_entities(data.get("contraindications")):
                 diseases.append({"id": disease_id, "name": name})
                 contraindications.append({"id": disease_id, "name": name})
+
+            # Provenance: the label these relations come from (conversion.py fields)
+            label = {
+                "set_id": as_text(data.get("setId")),
+                "document_id": as_text(data.get("id")),
+                "version": as_text(data.get("versionNumber")),
+                "effective_time": as_text(data.get("effectiveTime")),
+                "source_update": as_text(data.get("source_update")),
+                "retrieved": as_text(data.get("retrieved")),
+            }
 
             # Approval year of the product's FDA application (same for all its ingredients)
             year, year_source = approval_year(data.get("approval_id"),
@@ -390,7 +478,13 @@ def process_xml_file(file_path, neo4j_handler, active_only=True):
                 print(f"Found {len(diseases)} diseases, {len(indications)} indications, "
                       f"{len(contraindications)} contraindications")
 
-                neo4j_handler.insert_data(drug, diseases, indications, contraindications)
+                # other handlers (e.g. the counters for the dataflow table) may
+                # not take the label: pass it only to those that do
+                if _accepts_label(neo4j_handler):
+                    neo4j_handler.insert_data(drug, diseases, indications, contraindications,
+                                              label=label)
+                else:
+                    neo4j_handler.insert_data(drug, diseases, indications, contraindications)
 
         else:
             # Regular JSON file (Orange Book / Purple Book)
@@ -412,7 +506,8 @@ def process_xml_file(file_path, neo4j_handler, active_only=True):
                 )
                 # parse_year also reads the Purple Book's two-digit years ("3-Nov-03")
                 approval_year_value = parse_year(approval_date)
-                if approval_date and "prior to" in str(approval_date).lower():
+                before_1982 = bool(approval_date and "prior to" in str(approval_date).lower())
+                if before_1982:
                     approval_year_value = None      # "Approved Prior to Jan 1, 1982"
                 admin_route = (drug_entry.get("admin_route")
                                or data.get("Route of Administration")          # Purple Book
@@ -425,6 +520,7 @@ def process_xml_file(file_path, neo4j_handler, active_only=True):
                     "effectiveTime": as_text(data.get("effectiveTime")),
                     "admin_route": admin_route,
                     "approval_year": approval_year_value,
+                    "approved_before_1982": before_1982,
                     "approval_year_source": "orange_book" if "Approval_Date" in data else
                                             ("purple_book" if "Approval Date" in data else None),
                     "chebi_id": chebi_id,

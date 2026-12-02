@@ -1,9 +1,17 @@
+###############################################################################
+#                                                                             #
+# @file: standalone_bioner.py                                                 #
+# @description: Ontology download and processing for the NER                  #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# Downloads kept in data/sources/ and reused; zip archives extracted          #
+# (ORDO); an empty lexicon is a failure; metadata.json records the            #
+# number of terms and the SHA-256 of the download and of the ontology.        #
+#                                                                             #
+###############################################################################
+
 """
-Standalone Biomedical NER - Direct URL Support
-
-This module provides biomedical Named Entity Recognition using bash scripts directly,
-with flexible URL-based ontology management.
-
 Features:
 - Works with any user permissions
 - Direct URL specification for ontologies
@@ -17,6 +25,8 @@ import subprocess
 import urllib.request
 import json
 import shutil
+import hashlib
+import zipfile
 from pathlib import Path
 from typing import List, Dict, Optional, Union
 from datetime import datetime
@@ -204,58 +214,98 @@ class StandaloneBioNER:
     
         return status
 
-    def download_ontology(self, 
+    @staticmethod
+    def _sha256(path: Path) -> str:
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def download_ontology(self,
                          url: str,
                          name: str,
                          ontology_type: Optional[str] = None) -> Path:
         """
-        Download an ontology file from URL
-        
+        Download an ontology file from URL and return the path of the ontology
+        file to process (<data_dir>/<name>.<type>).
+
+        - The downloaded file is kept as the SOURCE in <data_dir>/sources/,
+          named after a hash of the URL and the URL's file name, so a later run
+          with the same URL reuses it (no new download, same bytes), and a
+          different release URL never reuses an old file.
+        - Zip archives (e.g. ORDO: ordo_orphanet_4.7.owl.zip) are recognised by
+          their content, not by the URL, and the ontology inside is extracted.
+          (Before Dec 2026 the zip itself was saved as <name>.owl, which gave an
+          EMPTY lexicon without any error.)
+
         Args:
             url: URL to download ontology from
             name: Name for the ontology (will be used as lexicon name)
             ontology_type: File type (owl, rdf, xml, txt). Auto-detected if None.
-            
+
         Returns:
-            Path to downloaded file
-            
-        Example:
-            >>> ner = StandaloneBioNER()
-            >>> ner.download_ontology(
-            ...     'http://purl.obolibrary.org/obo/doid.owl',
-            ...     'doid'
-            ... )
+            Path to the ontology file to process
         """
-        # Auto-detect type from URL if not specified
+        url_file = url.split('/')[-1].split('?')[0] or f"{name}.download"
+        inner_name = url_file[:-4] if url_file.lower().endswith('.zip') else url_file
+
+        # Auto-detect type from the URL, ignoring a final .zip
         if ontology_type is None:
-            if url.endswith('.owl'):
-                ontology_type = 'owl'
-            elif url.endswith('.rdf'):
-                ontology_type = 'rdf'
-            elif url.endswith('.xml'):
-                ontology_type = 'xml'
-            elif url.endswith('.txt'):
-                ontology_type = 'txt'
-            else:
-                # Default to owl
-                ontology_type = 'owl'
-        
+            ext = os.path.splitext(inner_name)[1].lower().lstrip('.')
+            ontology_type = ext if ext in ('owl', 'rdf', 'xml', 'txt', 'obo') else 'owl'
+
         output_file = self.data_dir / f"{name}.{ontology_type}"
-        
-        print(f"Downloading {name} from {url}...")
-        
-        try:
-            with urllib.request.urlopen(url) as response:
-                with open(output_file, 'wb') as out_file:
-                    out_file.write(response.read())
-            
-            print(f"Downloaded to {output_file}")
-            return output_file
-        
-        except Exception as e:
-            print(f"Error downloading: {e}")
-            raise
-    
+
+        sources = self.data_dir / 'sources'
+        sources.mkdir(parents=True, exist_ok=True)
+        source_file = sources / f"{hashlib.sha1(url.encode()).hexdigest()[:10]}_{url_file}"
+
+        if source_file.exists() and source_file.stat().st_size > 0:
+            print(f"Using downloaded copy of {name}: {source_file}")
+        else:
+            print(f"Downloading {name} from {url}...")
+            tmp = source_file.with_suffix(source_file.suffix + '.part')
+            try:
+                with urllib.request.urlopen(url) as response, open(tmp, 'wb') as out_file:
+                    shutil.copyfileobj(response, out_file, 1 << 20)
+                tmp.replace(source_file)
+            except Exception as e:
+                tmp.unlink(missing_ok=True)
+                print(f"Error downloading: {e}")
+                raise
+            print(f"Downloaded to {source_file}")
+
+        if zipfile.is_zipfile(source_file):
+            with zipfile.ZipFile(source_file) as z:
+                members = [m for m in z.infolist() if not m.is_dir()
+                           and os.path.splitext(m.filename)[1].lower() in ('.owl', '.rdf', '.xml', '.obo', '.txt')]
+                if not members:
+                    raise RuntimeError(f"{source_file.name}: zip without an ontology file "
+                                       f"({[m.filename for m in z.infolist()]})")
+                member = max(members, key=lambda m: m.file_size)     # the ontology, not a readme
+                with z.open(member) as src_f, open(output_file, 'wb') as out_f:
+                    shutil.copyfileobj(src_f, out_f, 1 << 20)
+            print(f"Extracted {member.filename} ({member.file_size:,} bytes) from {source_file.name} "
+                  f"to {output_file}")
+        else:
+            shutil.copyfile(source_file, output_file)
+            print(f"Copied to {output_file}")
+
+        self._last_source = {'source_file': str(source_file.relative_to(self.data_dir)),
+                             'source_sha256': self._sha256(source_file),
+                             'ontology_file': output_file.name,
+                             'ontology_sha256': self._sha256(output_file)}
+        return output_file
+
+    def lexicon_size(self, name: str) -> int:
+        """Number of terms in the lexicon <name>.txt (0 if missing)."""
+        f = self.data_dir / f"{name}.txt"
+        if not f.exists():
+            return 0
+        with open(f, 'rb') as fh:
+            return sum(1 for line in fh if line.strip())
+
     def process_ontology(self, ontology_file: Path) -> bool:
         """
         Process an ontology file using bash script
@@ -329,8 +379,10 @@ class StandaloneBioNER:
         
         # Check if already exists
         if skip_if_exists and name in self.metadata:
-            print(f"{name} already processed (use skip_if_exists=False to reprocess)")
-            return name
+            if self.lexicon_size(name) > 0:
+                print(f"{name} already processed (use skip_if_exists=False to reprocess)")
+                return name
+            print(f"{name} is listed as processed but its lexicon is missing or empty: processing again")
         
         try:
             # Download
@@ -339,13 +391,22 @@ class StandaloneBioNER:
             # Process
             if not self.process_ontology(ontology_file):
                 return None
-            
+
+            # An empty lexicon is a failure, not a success (ORDO, Dec 2026)
+            n_terms = self.lexicon_size(name)
+            if n_terms == 0:
+                print(f"ERROR: {name}: the lexicon {name}.txt is empty after processing "
+                      f"{ontology_file.name}; not marked as processed")
+                return None
+
             # Update metadata
             self.metadata[name] = {
                 'url': url,
                 'type': ontology_type or ontology_file.suffix[1:],
                 'description': description,
                 'processed_at': datetime.now().isoformat(),
+                'terms': n_terms,
+                **getattr(self, '_last_source', {}),
             }
             self._save_metadata()
             

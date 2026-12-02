@@ -1,17 +1,19 @@
 ###############################################################################
-#                                                                             #  
-# @file: data_acquisition_dag.py                                              #  
+#                                                                             #
+# @file: data_acquisition_dag.py                                              #
 # @description: Standalone DAG for data download and extraction               #
-# @date: May 2025                                                             #
-# @version: 2.0                                                               #  
-#                                                                             #  
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
 # This DAG handles only the data acquisition phase:                           #
 # - Download ZIP files from configured URLs                                   #
 # - Extract ZIP archives                                                      #
 # - Extract specific files (XML, CSV, TXT) to processing directories          #
-#                                                                             #  
-# Use this when you only need to refresh source data without reprocessing.    #
-#                                                                             #  
+#   (DailyMed: one file per label over all monthly updates)                   #
+#                                                                             #
+# The only acquisition DAG (datasets_dag.py, which ran the same three tasks,  #
+# was removed in v3).                                                         #
+#                                                                             #
 ###############################################################################
 
 from datetime import datetime, timedelta
@@ -29,10 +31,14 @@ from utils.tasks import (
 # DAG CONFIGURATION
 # -------------------------------------------------------------------------------------------
 
+# A FIXED start date: datetime.now() moves every time Airflow reads this file,
+# so a scheduled run may never become due.
+START_DATE = datetime(2026, 1, 1)
+
 default_args = {
     'owner': 'airflow',
     'depends_on_past': False,
-    'start_date': datetime(2025, 1, 1),
+    'start_date': START_DATE,
     'email_on_failure': True,
     'email_on_retry': False,
     'retries': 2,  # More retries for network operations
@@ -44,29 +50,25 @@ default_args = {
 # -------------------------------------------------------------------------------------------
 
 with DAG(
-    dag_id='1_data_acquisition_dag',
+    dag_id='data_acquisition_dag',
     description='Download and extract medical data from external sources',
     default_args=default_args,
     schedule_interval='@monthly',  # Run monthly to check for new data
-    start_date=datetime.now(),
-    catchup=False,
+    start_date=START_DATE,
+    catchup=False,                 # no runs for the months before today
     tags=['data-acquisition', 'download', 'extraction'],
 ) as dag:
-    
     # Get notification emails
     email_string = Variable.get("notification_email", default_var="admin@example.com")
     notification_emails = [email.strip() for email in email_string.split(',') if email.strip()]
 
-    
     # -------------------------------------------------------------------------------------------
     # TASK DEFINITIONS
     # -------------------------------------------------------------------------------------------
-    
     # Initialize Airflow variables
     init_variables = PythonOperator(
         task_id='initialize_variables',
         python_callable=initialize_airflow_variables,
-        provide_context=True,
     )
 
     # Download ZIP files from configured URLs
@@ -90,9 +92,7 @@ with DAG(
         email=notification_emails,
     )
 
-    
     # -------------------------------------------------------------------------------------------
     # TASK DEPENDENCIES
     # -------------------------------------------------------------------------------------------
-    
     init_variables >> download_data >> unzip_data >> extract_files

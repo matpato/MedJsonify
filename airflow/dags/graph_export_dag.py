@@ -5,7 +5,7 @@
 # @date: June 2025                                                            #
 # @version: 1.0                                                               #
 #                                                                             #
-# Runs after 4_neo4j_dag and exports:                                         #
+# Runs after neo4j_dag and exports:                                         #
 #   - indicated.csv        (Drug -[TREATS]-> Disease)                         #
 #   - contraindicated.csv  (Drug -[CONTRAINDICATED_FOR]-> Disease)            #
 #                                                                             #
@@ -19,7 +19,7 @@ from utils.tasks import export_graph_task
 
 
 with DAG(
-    '5_graph_export_dag',
+    'graph_export_dag',
     description='Export Neo4j drug-disease relationships to CSV',
     schedule_interval='@monthly',
     start_date=datetime.now(),

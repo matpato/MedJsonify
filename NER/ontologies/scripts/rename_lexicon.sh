@@ -1,8 +1,16 @@
 #!/bin/bash
-# rename_lexicon.sh - Rename all lexicon files to a simpler name
-#
-# Usage: ./rename_lexicon.sh <old_name> <new_name> <data_dir>
-# Example: ./rename_lexicon.sh ORDO_en_4.8 ordo data/
+###############################################################################
+#                                                                             #
+# @file: rename_lexicon.sh                                                    #
+# @description: Rename all lexicon files to a simpler name                    #
+# @date: July 2026                                                            #
+# @version: 1.0                                                               #
+#                                                                             #
+# Usage: ./rename_lexicon.sh <old_name> <new_name> [data_dir]                 #
+# Example: ./rename_lexicon.sh ORDO_en_4.8 ordo data/                         #
+# Renames every file whose name starts with <old_name> in <data_dir>.         #
+#                                                                             #
+###############################################################################
 
 OLD_NAME="$1"
 NEW_NAME="$2"

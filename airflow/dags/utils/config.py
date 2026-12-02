@@ -307,7 +307,7 @@ class DAGConfig:
         Example:
             >>> config = DAGConfig()
             >>> print(config.get_active_ontologies())
-            ['doid', 'chebi', 'hp', 'ordo']
+            ['doid', 'chebi', 'hpo', 'ordo']
         """
         return self.active_lexicons.copy()
     

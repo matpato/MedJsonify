@@ -7,7 +7,7 @@ from airflow.models.variable import Variable
 
 with DAG(
     # DAG identifier used in the Airflow UI
-    '4_neo4j_dag',
+    'neo4j_dag',
     # Description of the DAG's purpose
     description='Send JSON files to Neo4j',
     # Schedule the DAG to run monthly

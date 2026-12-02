@@ -1,6 +1,19 @@
 #!/bin/bash
 set -e
 
+###############################################################################
+#                                                                             #
+# @file: run_medjsonify.sh                                                    #
+# @description: Standalone runner (no Airflow), one Docker container per step #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# v3: extraction step (one file per label over all monthly updates); the      #
+# ontologies are prepared by the same task as in Airflow; --clean for a new   #
+# build; jsonifyer from the image only (PyPI), its version is logged.         #
+#                                                                             #
+###############################################################################
+
 # =============================================================================
 # MedJsonify -- standalone runner (no Airflow scheduler needed)
 # =============================================================================
@@ -21,6 +34,8 @@ set -e
 #                                                            -- download and process all ontologies again
 #   bash standalone/run_medjsonify.sh --lexicon doid.owl     -- process an ontology file that is already in
 #                                                               NER/ontologies/data (process_ontology.sh)
+#   bash standalone/run_medjsonify.sh --clean --from extract -- NEW BUILD: clear the outputs and
+#                                                               state files, then extract ... export
 #   bash standalone/run_medjsonify.sh                        -- all steps, in order
 #   bash standalone/run_medjsonify.sh --step convert         -- one step only
 #   bash standalone/run_medjsonify.sh --step 5               -- same, by number
@@ -32,10 +47,18 @@ set -e
 #
 # STEPS (in order)
 #   1   download     download the source files (DailyMed, Purple Book, Orange Book)
+#   1b  unzip        unzip the downloads (skipped unless TASK_UNZIP is set; the
+#                    DailyMed monthly updates can also be unzipped by hand)
+#   1c  extract      copy the input files to jsonify/input; DailyMed: ONE file
+#                    per label (setId) over all monthly updates listed in
+#                    upload/downloads/filename.txt (highest version), written to
+#                    jsonify/input/xml_files/<update>/ + selected_labels.csv
 #   2   convert      XML/CSV/TXT -> JSON (jsonifyer)
 #   2b  stats        conversion statistics for the paper (conversion_stats.py)
 #   3   ontologies   download (URLs in NER/bioner.ini) and process DOID, ORDO, HPO,
-#                    ChEBI; already-processed ones are skipped
+#                    ChEBI with the DAG's setup_ontologies_task (the same code as in
+#                    Airflow: zip extraction, empty lexicon = error, checksums);
+#                    already-processed ones are skipped
 #   3b  vocabulary   download the DrugBank vocabulary
 #   4   preprocess   text preprocessing of the JSON files
 #   5   ner          NER and entity linking (+ ner_metrics report)
@@ -63,11 +86,13 @@ cd "$MEDJSONIFY"
 
 # Task function names in the DAG (run with --list to check them)
 TASK_DOWNLOAD=${TASK_DOWNLOAD:-}                       # set to your download task's name
+TASK_UNZIP=${TASK_UNZIP:-}                             # e.g. unzip_task (skipped if empty)
+TASK_EXTRACT=${TASK_EXTRACT:-extract_xml_files_task}
 TASK_CONVERT=${TASK_CONVERT:-convert_files_to_json_task}
 TASK_ONTOLOGIES=${TASK_ONTOLOGIES:-setup_ontologies_task}
-# Ontology step: "fetch" = standalone/fetch_ontologies.py (URLs from bioner.ini),
-#                "task"  = the DAG's own setup task (TASK_ONTOLOGIES)
-ONTOLOGY_SOURCE=${ONTOLOGY_SOURCE:-fetch}
+# Ontology step: "task"  = the DAG's own setup task (TASK_ONTOLOGIES), as in Airflow
+#                "fetch" = standalone/fetch_ontologies.py (older separate downloader)
+ONTOLOGY_SOURCE=${ONTOLOGY_SOURCE:-task}
 TASK_VOCABULARY=${TASK_VOCABULARY:-download_vocabulary_task}
 TASK_PREPROCESS=${TASK_PREPROCESS:-preprocess_json_task}
 TASK_NER=${TASK_NER:-ner_process_task}
@@ -101,7 +126,7 @@ NEO4J_AUTH=${NEO4J_AUTH:-neo4j/testpassword}
 NEO4J_NETWORK=${NEO4J_NETWORK:-medjsonify-standalone}
 NEO4J_VOLUME=${NEO4J_VOLUME:-medjsonify_standalone_neo4j_data}
 
-ALL_STEPS=(download convert stats ontologies vocabulary preprocess ner validate graph export)
+ALL_STEPS=(download unzip extract convert stats ontologies vocabulary preprocess ner validate graph export)
 
 
 # -----------------------------------------------------------------------
@@ -115,6 +140,7 @@ DRY_RUN=0
 LIST=0
 CHECK=0
 FORCE_ONTOLOGIES=0
+CLEAN=0
 SHELL_CMD=""
 LEXICONS=()
 REBUILD=0
@@ -122,7 +148,8 @@ TASK_PARAMS=()
 
 step_name() {   # accept numbers as in Pharmalink-KG
     case "$1" in
-        1) echo download ;;    2) echo convert ;;     2b) echo stats ;;
+        1) echo download ;;    1b) echo unzip ;;      1c) echo extract ;;
+        2) echo convert ;;     2b) echo stats ;;
         3) echo ontologies ;;  3b) echo vocabulary ;; 4) echo preprocess ;;
         5) echo ner ;;         6) echo validate ;;    7) echo graph ;;
         8) echo export ;;
@@ -142,9 +169,10 @@ while [[ $# -gt 0 ]]; do
         --list)     LIST=1; shift ;;
         --check)    CHECK=1; shift ;;
         --force-ontologies) FORCE_ONTOLOGIES=1; shift ;;
+        --clean)    CLEAN=1; shift ;;
         --shell)    SHELL_CMD="$2"; shift 2 ;;
         --lexicon)  LEXICONS+=("$2"); shift 2 ;;
-        -h|--help)  sed -n '4,42p' "$0"; exit 0 ;;
+        -h|--help)  sed -n '17,62p' "$0"; exit 0 ;;
         *)          echo "Unknown argument: $1"; exit 1 ;;
     esac
 done
@@ -230,16 +258,24 @@ for m in "${OPTIONAL_MOUNTS[@]}"; do
     [ -e "$MEDJSONIFY/$host" ] && DOCKER_ARGS+=(-v "$MEDJSONIFY/$host:$target")
 done
 
+PYTHONPATH_IN=/opt/airflow/dags:/opt/airflow/dags/jsonify/src
 if [ -n "$JSONIFYER_SRC" ]; then
+    # Only for developing jsonifyer itself; never for a data build
+    if [ "${JSONIFYER_DEV:-0}" != "1" ]; then
+        echo "ERROR: JSONIFYER_SRC is set. A data build must use the jsonifyer installed"
+        echo "       in the image (PyPI). Unset it, or set JSONIFYER_DEV=1 for development."
+        exit 1
+    fi
     if [ ! -d "$JSONIFYER_SRC" ]; then echo "ERROR: JSONIFYER_SRC not found: $JSONIFYER_SRC"; exit 1; fi
     DOCKER_ARGS+=(-v "$(cd "$JSONIFYER_SRC" && pwd -P):/opt/airflow/dags/jsonifyer_src")
-    JSONIFYER_NOTE="local source $(cd "$JSONIFYER_SRC" && pwd -P) (overrides the image)"
+    PYTHONPATH_IN=/opt/airflow/dags/jsonifyer_src:$PYTHONPATH_IN
+    JSONIFYER_NOTE="LOCAL SOURCE $(cd "$JSONIFYER_SRC" && pwd -P) (development only)"
 else
-    JSONIFYER_NOTE="installed in the image (GitHub commit + pairs fix)"
+    JSONIFYER_NOTE="installed in the image (PyPI, requirements.txt)"
 fi
 
 DOCKER_ARGS+=(-v "$STANDALONE:/opt/standalone:ro"
-    -e PYTHONPATH=/opt/airflow/dags/jsonifyer_src:/opt/airflow/dags:/opt/airflow/dags/jsonify/src
+    -e PYTHONPATH=$PYTHONPATH_IN
     -e AIRFLOW_DAGS_DIR=/opt/airflow/dags/airflow_dags
     # only used if the image has Airflow (DOCKERFILE=main Dockerfile):
     # no Airflow database is needed, so point it at a throw-away SQLite file
@@ -280,6 +316,18 @@ else
 fi
 
 
+# -----------------------------------------------------------------------
+# New build: clear outputs and state files (the downloads, the extracted
+# input, the ontologies and the DrugBank vocabulary are kept)
+# -----------------------------------------------------------------------
+if [ $CLEAN == 1 ]; then
+    echo "Clearing outputs and state files for a new build"
+    for d in jsonify/output jsonify/data/v3 jsonify/data/keyed \
+             NER/data/preprocessing NER/data/entities database/output; do
+        if [ -d "$d" ]; then run find "$d" -mindepth 1 -delete; fi
+    done
+fi
+
 container() {   # container <command...>
     local net=()
     [ -n "$NETWORK" ] && net=(--network "$NETWORK")
@@ -293,6 +341,11 @@ run_task() {    # run_task <task_function_name>
 if [ $LIST == 1 ]; then
     container /opt/standalone/run_task.py --list
     exit 0
+fi
+
+# Record the Python and jsonifyer versions of this run (provenance)
+if [ $DRY_RUN == 0 ] && [ -z "$SHELL_CMD" ] && [ $CHECK == 0 ] && [ ${#LEXICONS[@]} -eq 0 ]; then
+    container -c "import sys, jsonifyer; print('Python', sys.version.split()[0], '| jsonifyer', jsonifyer.__version__, jsonifyer.__file__)"
 fi
 container_shell() {   # container_shell <command string>
     local net=()
@@ -391,6 +444,24 @@ for s in "${STEPS_TO_RUN[@]}"; do
             else
                 run_task "$TASK_DOWNLOAD"
             fi ;;
+        unzip)
+            step_header "1b unzip"
+            if [ -z "$TASK_UNZIP" ]; then
+                echo "Skipped: TASK_UNZIP is not set (unzip the downloads by hand, or set TASK_UNZIP=unzip_task)."
+            else
+                run_task "$TASK_UNZIP"
+            fi ;;
+        extract)
+            step_header "1c extract"
+            if [ $DRY_RUN == 0 ] && [ ! -f upload/downloads/filename.txt ]; then
+                echo "ERROR: upload/downloads/filename.txt not found (one line per downloaded file,"
+                echo "       e.g. dm_spl_monthly_update_jun2026.zip)"; exit 1
+            fi
+            run_task "$TASK_EXTRACT"
+            if [ $DRY_RUN == 0 ]; then
+                echo "Labels selected: $(($(wc -l < jsonify/input/xml_files/selected_labels.csv) - 1))" \
+                     "(jsonify/input/xml_files/selected_labels.csv)"
+            fi ;;
         convert)
             step_header "2 convert"
             run_task "$TASK_CONVERT" ;;
@@ -401,7 +472,7 @@ for s in "${STEPS_TO_RUN[@]}"; do
             else
                 container /opt/airflow/dags/jsonify/conversion_stats.py \
                     --ini /opt/airflow/dags/jsonify/jsonify.ini \
-                    --out-dir /opt/airflow/dags/jsonify/stats \
+                    --out-dir /opt/airflow/dags/jsonify/output/stats \
                     --name "conversion_results_$DS"
             fi ;;
         ontologies)

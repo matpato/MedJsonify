@@ -1,32 +1,57 @@
+###############################################################################
+#                                                                             #
+# @file: make_sample.py                                                       #
+# @description: Build the MedJsonify test sample                              #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# DailyMed: labels of the paper drugs (active ingredients or title) and       #
+# labels with several versions, ALL their versions in all updates, in         #
+# the DailyMed download layout. Orange / Purple Book: matching rows.          #
+#                                                                             #
+###############################################################################
+
 """
-Build the MedJsonify test sample: copy, from the full input folders, the source
-records of the drugs discussed in the paper (plus a few others) to a separate
-folder. The full input is left untouched (files are copied, not moved).
+Build the MedJsonify test sample from the full downloads, keeping the DailyMed
+layout, so that the WHOLE pipeline (extraction with version selection,
+conversion, NER, Neo4j, export) is tested on a small input.
 
-  XML (DailyMed): labels whose ACTIVE ingredients or title mention one of the
-                  drugs, at most --per-drug labels per drug
-  TXT (Orange Book products.txt): header + rows whose Ingredient matches,
-                  at most --rows-per-drug rows per drug
-  CSV (Purple Book): the title lines + header + rows whose Proper Name matches
-                  one of the biologics in PURPLE_BOOK_DRUGS
+  XML (DailyMed): from each monthly update in --downloads
+                  (<update>/prescription/<YYYYMMDD>_<setId>/<documentId>.xml),
+                  the labels whose ACTIVE ingredients or title mention one of the
+                  paper's drugs (at most --per-drug per drug), plus up to
+                  --multi-version labels that occur in more than one update
+                  (to test the "latest version" selection). For every chosen
+                  setId, ALL its folders in ALL updates are copied (XML only, no
+                  images), so the sample keeps the version conflicts of the real data.
+                  Also writes <out-downloads>/filename.txt (one line per update).
+  TXT (Orange Book products.txt) and CSV (Purple Book): as before, from
+                  --input (jsonify/input) to --out-input; the extraction task
+                  only touches the sources listed in filename.txt.
 
-    python3 sample/make_sample.py --input jsonify/input --out sample/input
-    python3 sample/make_sample.py --input jsonify/input --out sample/input --per-drug 2 --dry-run
+    python3 sample/make_sample.py --downloads upload/downloads --out-downloads sample/downloads \
+                                  --input jsonify/input --out-input sample/input
+    python3 sample/make_sample.py --downloads upload/downloads --dry-run
 
-The output has the same layout as jsonify/input (xml_files/, txt_files/,
-csv_files/), so it can replace jsonify/input in a copy of the repository.
-A list of what was selected is written to <out>/../SAMPLE_CONTENTS.md.
+To run the sample with Airflow: copy sample/downloads/* into upload/downloads/
+(after moving the full downloads aside) and sample/input/{txt,csv}_files into
+jsonify/input/. A list of what was selected is written to sample/SAMPLE_CONTENTS.md.
 """
+from __future__ import annotations
 
 import argparse
 import collections
 import csv
-import io
 import os
 import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repository root
+from database.spl_rules import ACTIVE_CLASS_CODES             # noqa: E402
+from upload.extract_files import spl_header, update_date        # noqa: E402
 
 # Drugs of the paper: examples, use cases, hubs (lower case, matched as words)
 PAPER_DRUGS = [
@@ -57,52 +82,64 @@ def match_terms(text, terms):
 
 # --------------------------------------------------------------------- XML ---
 
-def label_terms(path):
-    """Drug terms found in the label's title or ACTIVE ingredient names."""
+def label_info(path):
+    """(drug terms in the ACTIVE ingredients or title, has inactive lactose)."""
     try:
         root = ET.parse(path).getroot()
     except ET.ParseError:
-        return []
-    title = ''.join(root.find(f'{NS}title').itertext()) if root.find(f'{NS}title') is not None else ''
-    actives = []
+        return [], False
+    t = root.find(f'{NS}title')
+    title = ''.join(t.itertext()) if t is not None else ''
+    actives, lactose = [], False
     for ing in root.iter(f'{NS}ingredient'):
-        if (ing.get('classCode') or '').upper().startswith('ACT'):
-            name = ing.find(f'{NS}ingredientSubstance/{NS}name')
-            if name is not None and name.text:
-                actives.append(name.text)
-    return match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)
-
-
-def has_inactive_lactose(path):
-    try:
-        root = ET.parse(path).getroot()
-    except ET.ParseError:
-        return False
-    for ing in root.iter(f'{NS}ingredient'):
+        code = (ing.get('classCode') or '').upper()
         name = ing.find(f'{NS}ingredientSubstance/{NS}name')
-        if (ing.get('classCode') or '').upper() == 'IACT' and name is not None \
-                and 'lactose' in (name.text or '').lower():
-            return True
-    return False
+        text = (name.text or '') if name is not None else ''
+        if code in ACTIVE_CLASS_CODES and text:
+            actives.append(text)
+        elif code == 'IACT' and 'lactose' in text.lower():
+            lactose = True
+    return (match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)), lactose
 
 
-def select_xml(xml_dir, per_drug):
-    chosen, per = [], collections.Counter()
-    lactose_example = None
-    for name in sorted(os.listdir(xml_dir)):
-        if not name.lower().endswith('.xml'):
-            continue
-        path = os.path.join(xml_dir, name)
-        terms = label_terms(path)
+def index_downloads(downloads: Path):
+    """{setId: [(update, label folder, xml path, version)]} over all updates."""
+    updates = sorted([d for d in downloads.iterdir()
+                      if d.is_dir() and (d / 'prescription').is_dir()],
+                     key=lambda d: update_date(d.name))
+    index = collections.defaultdict(list)
+    for upd in updates:
+        for xml in sorted((upd / 'prescription').rglob('*.xml')):
+            try:
+                h = spl_header(xml)
+            except ET.ParseError:
+                continue
+            if h['set_id']:
+                index[h['set_id']].append((upd.name, xml.parent, xml, h['version']))
+    return [u.name for u in updates], index
+
+
+def select_xml(index, per_drug, multi_version):
+    """Chosen setIds with the reason, scanning updates newest first."""
+    chosen, per = {}, collections.Counter()
+    lactose_done = False
+    # newest version of each setId decides the drug terms
+    for set_id in sorted(index):
+        newest = max(index[set_id], key=lambda r: (r[3] or -1))
+        terms, lactose = label_info(newest[2])
         new = [t for t in terms if per[t] < per_drug]
         if new:
-            chosen.append((name, ', '.join(terms)))
+            chosen[set_id] = ', '.join(terms)
             for t in terms:
                 per[t] += 1
-        elif lactose_example is None and not terms and has_inactive_lactose(path):
-            lactose_example = name
-    if lactose_example:
-        chosen.append((lactose_example, 'lactose as inactive ingredient (excipient filter)'))
+        elif not lactose_done and not terms and lactose:
+            chosen[set_id] = 'lactose as inactive ingredient (excipient filter)'
+            lactose_done = True
+    # labels present in more than one update / with more than one version
+    multi = [s for s in sorted(index) if len(index[s]) > 1 and s not in chosen]
+    for s in multi[:multi_version]:
+        versions = ', '.join(f"{u} v{v}" for u, _, _, v in index[s])
+        chosen[s] = f'several versions ({versions}): tests the latest-version selection'
     return chosen, per
 
 
@@ -163,35 +200,53 @@ def select_csv(path, rows_per_drug):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--input', default='jsonify/input')
-    ap.add_argument('--out', default='sample/input')
+    ap.add_argument('--downloads', default='upload/downloads', help='full DailyMed downloads (monthly update folders)')
+    ap.add_argument('--out-downloads', default='sample/downloads')
+    ap.add_argument('--input', default='jsonify/input', help='full Orange/Purple Book input (txt_files/, csv_files/)')
+    ap.add_argument('--out-input', default='sample/input')
     ap.add_argument('--per-drug', type=int, default=3, help='DailyMed labels per drug (default 3)')
+    ap.add_argument('--multi-version', type=int, default=5,
+                    help='extra labels that occur in several updates (default 5)')
     ap.add_argument('--rows-per-drug', type=int, default=20, help='Orange/Purple Book rows per drug (default 20)')
     ap.add_argument('--dry-run', action='store_true', help='only print what would be copied')
     a = ap.parse_args()
 
     report = ['# Sample contents', '',
-              f'Built by `sample/make_sample.py` from `{a.input}` '
-              f'({a.per_drug} labels and {a.rows_per_drug} rows per drug at most).', '']
+              f'Built by `sample/make_sample.py` from `{a.downloads}` and `{a.input}` '
+              f'({a.per_drug} labels per drug, {a.multi_version} multi-version labels, '
+              f'{a.rows_per_drug} rows per drug at most).', '']
 
-    # XML
-    xml_in = os.path.join(a.input, 'xml_files')
-    if os.path.isdir(xml_in):
-        chosen, per = select_xml(xml_in, a.per_drug)
-        report += ['## DailyMed labels (`xml_files/`)', '', '| File | Drugs |', '|---|---|']
-        report += [f'| {n} | {t} |' for n, t in chosen]
+    # XML (DailyMed), at the downloads level
+    downloads = Path(a.downloads)
+    if downloads.is_dir():
+        updates, index = index_downloads(downloads)
+        if not updates:
+            sys.exit(f"no <update>/prescription/ folders in {downloads}")
+        chosen, per = select_xml(index, a.per_drug, a.multi_version)
+        n_files = sum(len(index[s]) for s in chosen)
+        report += [f'## DailyMed labels (updates: {", ".join(updates)})', '',
+                   f'{len(chosen)} labels (setIds), {n_files} SPL files over all updates.', '',
+                   '| setId | Files (update / version) | Why |', '|---|---|---|']
+        for s, why in chosen.items():
+            files = '; '.join(f'{u} v{v}' for u, _, _, v in index[s])
+            report.append(f'| {s} | {files} | {why} |')
         missing = [d for d in PAPER_DRUGS if per[d] == 0]
         if missing:
             report += ['', 'No label found for: ' + ', '.join(missing)]
         report.append('')
-        print(f"XML: {len(chosen)} labels")
+        print(f"XML: {len(chosen)} labels, {n_files} files, updates {updates}")
         if not a.dry_run:
-            out = os.path.join(a.out, 'xml_files')
-            os.makedirs(out, exist_ok=True)
-            for n, _ in chosen:
-                shutil.copy2(os.path.join(xml_in, n), out)
+            out = Path(a.out_downloads)
+            for s in chosen:
+                for upd, folder, xml, _ in index[s]:
+                    dest = out / upd / 'prescription' / folder.name
+                    dest.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(xml, dest / xml.name)          # XML only, no images
+            (out / 'filename.txt').write_text(''.join(f'{u}.zip\n' for u in updates), encoding='utf-8')
+    else:
+        print(f"No downloads folder {downloads}: DailyMed skipped")
 
-    # TXT and CSV
+    # TXT and CSV, as before
     for sub, fn, label in (('txt_files', select_txt, 'Orange Book'), ('csv_files', select_csv, 'Purple Book')):
         d = os.path.join(a.input, sub)
         if not os.path.isdir(d):
@@ -208,17 +263,16 @@ def main():
             report += [f'## {label} (`{sub}/{name}`)', '', f'{n_rows} rows: ' +
                        ', '.join(f'{t} ({c})' for t, c in sorted(per.items())), '']
             if not a.dry_run:
-                os.makedirs(os.path.join(a.out, sub), exist_ok=True)
-                with open(os.path.join(a.out, sub, name), 'w', encoding='utf-8', newline='\n') as f:
+                os.makedirs(os.path.join(a.out_input, sub), exist_ok=True)
+                with open(os.path.join(a.out_input, sub, name), 'w', encoding='utf-8', newline='\n') as f:
                     f.write('\n'.join(keep) + '\n')
 
-    report_path = os.path.join(os.path.dirname(os.path.abspath(a.out)), 'SAMPLE_CONTENTS.md')
+    report_path = Path(a.out_downloads).resolve().parent / 'SAMPLE_CONTENTS.md'
     if a.dry_run:
         print('\n'.join(report))
     else:
-        with open(report_path, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(report) + '\n')
-        print(f"Sample written to {a.out}; contents listed in {report_path}")
+        report_path.write_text('\n'.join(report) + '\n', encoding='utf-8')
+        print(f"Sample written to {a.out_downloads} and {a.out_input}; contents listed in {report_path}")
 
 
 if __name__ == '__main__':

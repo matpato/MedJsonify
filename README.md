@@ -230,7 +230,7 @@ Each run records the version and checksum of every ontology in `NER/ontologies/d
    doid_url  = http://purl.obolibrary.org/obo/doid.owl
    hpo_url   = http://purl.obolibrary.org/obo/hp.owl
    chebi_url = http://purl.obolibrary.org/obo/chebi/chebi_lite.owl
-   ordo_url  = https://www.orphadata.com/data/ontologies/ordo/last_version/ORDO_en_4.8.owl
+   ordo_url  = https://www.orphadata.com/data/ontologies/ordo/last_version/ORDO_en_4.9.owl
    ordo_name = ordo
    ```
    The OBO Foundry URLs resolve to the latest release. To fix a version, use a dated URL (e.g. `http://purl.obolibrary.org/obo/doid/releases/2025-05-30/doid.owl`); for an older ORDO release, use a file from `.../ordo/previous_versions/` (zipped files are unzipped automatically in standalone mode).

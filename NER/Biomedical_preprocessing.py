@@ -1,3 +1,16 @@
+###############################################################################
+#                                                                             #
+# @file: Biomedical_preprocessing.py                                          #
+# @description: Text preprocessing before NER                                 #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# Negations are never removed. In Indications, "not indicated" statements     #
+# and population context are removed up to the end of the sentence or         #
+# the next numbered subsection; line breaks are kept between the steps.       #
+#                                                                             #
+###############################################################################
+
 """
 This module provides a specialized text preprocessor for biomedical documents.
 It aims to standardize and clean biomedical text by:
@@ -41,8 +54,12 @@ NEGATED_INDICATION_CUES = re.compile(
     r"|\bshould\s+not\s+be\s+used\b"
     r"|\bis\s+not\s+(?:effective|intended)\b",
     re.IGNORECASE)
-# End of the removed part: end of sentence, or the next "( 1.2 )"-style marker
-_STATEMENT_END = re.compile(r"\.(?=\s|$)|\(\s*\d+(?:\.\d+)*\s*\)")
+# End of the removed part: end of sentence, the next "( 1.2 )"-style marker, or
+# the start of the next numbered subsection ("\n1.2 Heart Failure"). Since
+# jsonifyer 0.1.11 the section text includes its subsections, one title per
+# line; the lookahead ends the removal BEFORE the next subsection, so a
+# statement without a final period cannot swallow the following indication.
+_STATEMENT_END = re.compile(r"\.(?=\s|$)|\(\s*\d+(?:\.\d+)*\s*\)|(?=\n\s*\d+(?:\.\d+)+\s)")
 
 # Population / risk context in the Indications section. In "prophylaxis of
 # invasive Aspergillus infections in patients at high risk ... with prolonged
@@ -85,6 +102,15 @@ _GENUS = "|".join(sorted(ORGANISM_DISEASES, key=len, reverse=True))
 _ORGANISM_INFECTIONS = re.compile(
     rf"\b((?:{_GENUS})(?:\s*(?:,|and|or|/)\s*(?:{_GENUS}))*)\s+(?:\w+\s+)?infections?\b",
     re.IGNORECASE)
+
+def _tidy(text):
+    """Collapse spaces but KEEP line breaks: the next step needs them to see
+    where a subsection starts ("\n1.2 ..."). preprocess_text later collapses
+    all whitespace anyway."""
+    text = re.sub(r"[^\S\n]+", " ", text)          # spaces, tabs -> one space
+    text = re.sub(r" ?\n[\s]*", "\n", text)         # blank lines / indentation -> one \n
+    return text.strip()
+
 
 class BiomedicalPreprocessor:
     """
@@ -258,7 +284,7 @@ class BiomedicalPreprocessor:
             out.append(text[pos:stop])
             pos = stop
         out.append(text[pos:])
-        return re.sub(r"\s+", " ", "".join(out)).strip()
+        return _tidy("".join(out))
 
     def remove_negated_statements(self, text):
         """
@@ -280,7 +306,7 @@ class BiomedicalPreprocessor:
             end = _STATEMENT_END.search(text, cue.end())
             pos = end.end() if end else len(text)
         out.append(text[pos:])
-        return re.sub(r"\s+", " ", "".join(out)).strip()
+        return _tidy("".join(out))
 
     def correct_spelling(self, text):
         """

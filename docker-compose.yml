@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15
@@ -22,6 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: medjsonify-airflow:3.12
     container_name: airflow_webserver
     restart: always
     depends_on:
@@ -29,13 +28,13 @@ services:
         condition: service_healthy
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__FERNET_KEY: "4AqbpqSvD6FYqOJGftMw3seq45BSprdTlaHVhrvvew8="
       AIRFLOW__WEBSERVER__SECRET_KEY: "5dcfb94dd79578307141e3beec5e07ebb43ef007dffa45a4400c5187e217bb66"
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DAGS_FOLDER: "/opt/airflow/dags/airflow_dags"
-      PYTHONPATH: "/opt/airflow/dags/jsonifyer_src:/opt/airflow/dags:/opt/airflow/dags/jsonify/src:/opt/airflow/dags/similarities"
+      # jsonifyer is installed from PyPI in the image: no jsonifyer_src entry
+      PYTHONPATH: "/opt/airflow/dags:/opt/airflow/dags/jsonify/src:/opt/airflow/dags/similarities"
       AIRFLOW_CONFIG: "/opt/airflow/dags/airflow.cfg"
     ports:
       - "8080:8080"
@@ -44,7 +43,7 @@ services:
       - ./airflow/dags/utils:/opt/airflow/dags/utils
       - ./NER:/opt/airflow/dags/NER
       - ./jsonify:/opt/airflow/dags/jsonify
-      - ../jsonifyer/src:/opt/airflow/dags/jsonifyer_src
+      # removed: ../jsonifyer/src:/opt/airflow/dags/jsonifyer_src (local jsonifyer source)
       - ./jsonify/data:/opt/airflow/dags/jsonify/data
       - ./upload:/opt/airflow/dags/upload
       - ./database:/opt/airflow/dags/database
@@ -64,7 +63,8 @@ services:
     command: >
       bash -c '
         echo "=== MedJsonify Airflow Setup ==="
-        
+        python -c "import sys, jsonifyer; print(\"Python\", sys.version.split()[0], \"| jsonifyer\", jsonifyer.__version__, jsonifyer.__file__)"
+
         mkdir -p /opt/airflow/dags/upload/downloads
         mkdir -p /opt/airflow/dags/jsonify/input/xml_files
         mkdir -p /opt/airflow/dags/jsonify/input/csv_files
@@ -81,25 +81,24 @@ services:
         mkdir -p /opt/airflow/dags/NER/ontologies/data
         mkdir -p /opt/airflow/dags/NER/ontologies/scripts
         mkdir -p /opt/airflow/logs
-        
+
         echo "Directories created"
-        
+
         if [ -d "/opt/airflow/dags/NER/ontologies/scripts" ]; then
           chmod +x /opt/airflow/dags/NER/ontologies/scripts/*.sh 2>/dev/null || true
           echo "Scripts made executable"
         fi
-        
+
         echo "Initializing Airflow database..."
-        airflow db init
-        airflow db upgrade
-        
+        airflow db migrate
+
         if [ -f "/opt/airflow/dags/airflow_dags/create_user.py" ]; then
           python /opt/airflow/dags/airflow_dags/create_user.py
         fi
-        
+
         echo "Setup complete"
         echo "Starting Airflow services..."
-        
+
         airflow webserver --port 8080 &
         airflow scheduler
       '

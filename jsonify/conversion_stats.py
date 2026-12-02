@@ -1,39 +1,55 @@
+###############################################################################
+#                                                                             #
+# @file: conversion_stats.py                                                  #
+# @description: Count what the conversion does with each input record         #
+# @date: December 2026                                                        #
+# @version: 2.0                                                               #
+#                                                                             #
+# Counts for the "Conversion results" table of the paper, with the same       #
+# settings as conversion.py (imported from it): DailyMed monthly subfolders   #
+# deduplicated on setId; Purple Book / Orange Book one record per product.    #
+# Writes no JSON and touches no input or state file.                          #
+#                                                                             #
+###############################################################################
 """
 Count, per source, what the jsonify pipeline does with each input record,
 for the "Conversion results" table of the paper.
 
-It reproduces the decisions made by jsonifyer 0.1.10 (convert_xml /
-convert_csv / convert_txt) with the same arguments as the Airflow DAG,
-but it only counts: it writes no JSON and does not touch the state files
-or the input files.
+It reproduces the decisions made by jsonifyer 0.1.11 (convert_xml /
+convert_csv / convert_txt) with the same arguments as jsonify/conversion.py
+(the XML field map, sections and pairs are imported from it, so the two cannot
+diverge), but it only counts: it writes no JSON and does not touch the state
+files or the input files.
 
-Run it on the May 2025 input folders, e.g.
-
-    python conversion_stats.py /data/may2025_input
-    python conversion_stats.py --ini /opt/airflow/dags/jsonify/jsonify.ini
-    python conversion_stats.py /data/may2025_input --out-dir results
+    python -m jsonify.conversion_stats /opt/airflow/dags/jsonify/input
+    python -m jsonify.conversion_stats --ini /opt/airflow/dags/jsonify/jsonify.ini
+    python -m jsonify.conversion_stats <input folder> --out-dir results
 
 It saves two files (and prints the first one):
     conversion_results.txt  the LaTeX table rows, to copy-paste
     conversion_results.csv  the same numbers as plain CSV
 
 The input folder must contain xml_files/, csv_files/ and txt_files/,
-exactly as the DAG expects.
+exactly as the DAG expects. DailyMed (v3): xml_files/ holds one subfolder per
+monthly update (written by the extraction task), processed newest first and
+deduplicated on setId across updates, as in conversion.py. If
+xml_files/selected_labels.csv exists (written by the extraction), the number
+of older label versions left out at extraction is reported as a note.
 
 Column definitions (state these in the paper's caption or methods):
 
   Files         input files of the expected extension in the folder
   Records       XML: one record per file (one SPL document).
                 CSV/TXT: data rows read by pandas (after skiprows).
-  Out of scope  records the pipeline skips because they lack the
-                deduplication key: XML files whose root is not an SPL
-                <document>; CSV/TXT rows with no 'Proper Name' /
+  Out of scope  records the pipeline skips: XML files whose root is not an
+                SPL <document>; CSV/TXT rows with no 'Proper Name' /
                 'Ingredient' value (e.g. every row of Orange Book
                 patent.txt and exclusivity.txt, which have no
                 Ingredient column).
   Duplicates    records skipped because their key was already converted
                 earlier in the same run (same rule as jsonifyer, which
-                compares keys exactly as strings).
+                compares keys exactly as strings). Keys: XML setId (one
+                record per label); CSV 'Proper Name'; TXT 'Ingredient'.
   Malformed     XML that fails to parse; CSV/TXT files that cannot be
                 read (all their lines are counted); blank rows.
   Eligible      Records - Out of scope - Duplicates - Malformed
@@ -41,7 +57,7 @@ Column definitions (state these in the paper's caption or methods):
   Success (%)   Converted / Eligible * 100
 
 The counts assume a clean run: all three state files empty at the start
-(the DAG empties the TXT one itself, but not the XML and CSV ones).
+(new, empty state files for every build: see jsonify.ini [state_tracking]).
 """
 
 import argparse
@@ -57,35 +73,24 @@ from pathlib import Path
 import pandas as pd
 from jsonifyer.converter.python_converter import parse_xml_to_json
 
-# ----- the same settings as the DAG ---------------------------------------
-XML_FIELDS = {
-    'id': './/id/@root',
-    'code.code': './/code/@code',
-    'code.codeSystem': './/code/@codeSystem',
-    'code.displayName': './/code/@displayName',
-    'organization': './/author/assignedEntity/representedOrganization/name',
-    'name': './/component/structuredBody/component/section/subject/manufacturedProduct/manufacturedProduct/name',
-    'effectiveTime': './/effectiveTime/@value',
-    'ingredients.name': './/component/structuredBody/component/section/subject/manufacturedProduct/manufacturedProduct/ingredient/ingredientSubstance/name',
-    'ingredients.code': './/component/structuredBody/component/section/subject/manufacturedProduct/manufacturedProduct/ingredient/ingredientSubstance/code/@code',
-    'ingredients.class_code': './/component/structuredBody/component/section/subject/manufacturedProduct/manufacturedProduct/ingredient/@classCode',
-}
-XML_SECTIONS = {
-    'indications': '34067-9',
-    'contraindications': '34070-3',
-    'warningsAndPrecautions': '43685-7',
-    'adverseReactions': '34084-4',
-}
-_ING = './/component/structuredBody/component/section/subject/manufacturedProduct/manufacturedProduct/ingredient'
-XML_PAIRS = {
-    'ingredients.name': [_ING, 'ingredientSubstance/name'],
-    'ingredients.code': [_ING, 'ingredientSubstance/code/@code'],
-    'ingredients.class_code': [_ING, '@classCode'],
-}
-XML_NS = {'': 'urn:hl7-org:v3'}
-XML_KEY = 'name'
-CSV_KEY, CSV_SKIPROWS = 'Proper Name', 3
-TXT_KEY, TXT_DELIM = 'Ingredient', '~'
+# ----- the same settings as the conversion ---------------------------------
+try:                                      # inside the pipeline (Airflow / standalone)
+    from jsonify.conversion import (SPL_FIELDS, SPL_SECTIONS, SPL_PAIRS,
+                                    SPL_NAMESPACES, _update_date, RECORD_KEY,
+                                    orange_book_key, purple_book_key, write_keyed_copy)
+except ImportError:                       # run from inside the jsonify/ folder
+    from conversion import (SPL_FIELDS, SPL_SECTIONS, SPL_PAIRS,
+                            SPL_NAMESPACES, _update_date, RECORD_KEY,
+                            orange_book_key, purple_book_key, write_keyed_copy)
+
+XML_FIELDS = SPL_FIELDS
+XML_SECTIONS = SPL_SECTIONS
+XML_PAIRS = SPL_PAIRS
+XML_NS = SPL_NAMESPACES
+XML_KEY = 'setId'                         # was 'name' (v2)
+# one record per product (v3; was 'Proper Name' / 'Ingredient')
+CSV_KEY, CSV_SKIPROWS = RECORD_KEY, 3
+TXT_KEY, TXT_DELIM = RECORD_KEY, '~'
 
 COLUMNS = ['Files', 'Records', 'Out of scope', 'Duplicates',
            'Malformed', 'Eligible', 'Converted']
@@ -101,27 +106,43 @@ def finish(c):
 
 
 def xml_key(result):
-    """Same normalisation of the key as jsonifyer.api.convert_xml."""
-    v = result.get(XML_KEY)
+    """Same normalisation of the key as jsonifyer 0.1.11 (_repeated_value)."""
+    v = result.get(XML_KEY) if isinstance(result, dict) else None
     if isinstance(v, list) and v and isinstance(v[0], dict):
-        v = v[0].get('name', '')
-    elif isinstance(v, dict) and 'name' in v:
-        v = v['name']
-    return v
+        v = v[0].get('name')
+    elif isinstance(v, dict):
+        v = v.get('name')
+    if v is None or str(v).strip() == '':
+        return None
+    return str(v).strip()
+
+
+def xml_files_in_order(folder):
+    """XML files in the order conversion.py converts them: monthly update
+    subfolders newest first, files sorted by name within each; XML files
+    directly in xml_files/ (old flat layout) last."""
+    updates = sorted([d for d in folder.iterdir() if d.is_dir()],
+                     key=_update_date, reverse=True)
+    files = []
+    for upd in updates:
+        files += sorted(p for p in upd.iterdir() if p.suffix.lower() == '.xml')
+    loose = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == '.xml')
+    return [u.name for u in updates], files, loose
 
 
 def count_xml(folder):
     c = empty_counts()
-    seen = set()
+    seen = set()                # shared across updates, like the state file
     if not folder.exists():
         c['notes'].append(f'{folder} not found')
         return finish(c)
-    for name in sorted(os.listdir(folder)):
-        if not name.lower().endswith('.xml'):
-            continue
+    updates, files, loose = xml_files_in_order(folder)
+    if loose:
+        c['notes'].append(f"{len(loose)} XML files directly in {folder.name}/ (old flat layout): "
+                          "conversion.py stops on these; they are counted here anyway")
+    for path in files + loose:
         c['Files'] += 1
         c['Records'] += 1
-        path = folder / name
         try:
             with contextlib.redirect_stdout(io.StringIO()):   # package debug prints
                 result = parse_xml_to_json(
@@ -142,11 +163,20 @@ def count_xml(folder):
         if key in seen:
             c['Duplicates'] += 1
             continue
-        seen.add(str(key))
+        seen.add(key)
         c['Converted'] += 1
+    if updates:
+        c['notes'].append(f"updates (newest first): {', '.join(updates)}")
     if c['no_key_written']:
-        c['notes'].append(f"{c['no_key_written']} XML files had no product name "
+        c['notes'].append(f"{c['no_key_written']} XML files had no setId "
                           "and were converted without a duplicate check")
+    manifest = folder / 'selected_labels.csv'
+    if manifest.exists():
+        with open(manifest, encoding='utf-8') as fh:
+            rows = list(csv.DictReader(fh))
+        dropped = sum(int(r['n_files']) - 1 for r in rows if r.get('n_files'))
+        c['notes'].append(f"extraction (selected_labels.csv): {len(rows)} labels selected, "
+                          f"{dropped} older or duplicate versions left out before conversion")
     return finish(c)
 
 
@@ -161,7 +191,7 @@ def read_table(path, delimiter, skiprows, latin1_fallback):
     return pd.read_csv(io.StringIO(text), delimiter=delimiter, skiprows=skiprows)
 
 
-def count_table(folder, ext, key, delimiter, skiprows, latin1_fallback):
+def count_table(folder, ext, key, delimiter, skiprows, latin1_fallback, key_fn=None):
     c = empty_counts()
     seen = set()                # shared across files, like the state file
     if not folder.exists():
@@ -172,6 +202,24 @@ def count_table(folder, ext, key, delimiter, skiprows, latin1_fallback):
             continue
         c['Files'] += 1
         path = folder / name
+        if key_fn is not None:
+            # count on the same keyed copy the conversion uses (written to a
+            # temporary folder: the input and the build folders are not touched)
+            import tempfile
+            tmpdir = Path(tempfile.mkdtemp(prefix='conversion_stats_'))
+            keyed = tmpdir / name
+            try:
+                raw = path.read_bytes()
+                try:
+                    raw.decode('utf-8')
+                except UnicodeDecodeError:          # same latin-1 fallback as the DAG
+                    tmp_src = tmpdir / ('src_' + name)
+                    tmp_src.write_text(raw.decode('latin-1'), encoding='utf-8')
+                    path = tmp_src
+                write_keyed_copy(path, keyed, delimiter, skiprows, key_fn)
+                path = keyed
+            except Exception as e:
+                c['notes'].append(f'{name}: could not add the product key ({type(e).__name__}: {e})')
         try:
             df = read_table(path, delimiter, skiprows, latin1_fallback)
         except Exception as e:
@@ -224,9 +272,9 @@ def write_stats(input_folder, out_dir='.', name='conversion_results'):
     rows = [
         ('DailyMed', 'XML', count_xml(base / 'xml_files')),
         ('Purple Book', 'CSV', count_table(base / 'csv_files', '.csv', CSV_KEY,
-                                            ',', CSV_SKIPROWS, True)),
+                                            ',', CSV_SKIPROWS, True, purple_book_key)),
         ('Orange Book', 'TXT', count_table(base / 'txt_files', '.txt', TXT_KEY,
-                                            TXT_DELIM, 0, False)),
+                                            TXT_DELIM, 0, False, orange_book_key)),
     ]
     for src, _, c in rows:
         assert c['Converted'] <= c['Eligible'] + c['no_key_written'], src

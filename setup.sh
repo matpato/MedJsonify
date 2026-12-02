@@ -64,12 +64,14 @@ orangebook=https://www.fda.gov/media/76860/download?attachment
 purplebook=https://purplebooksearch.fda.gov/files/2023/purplebook-search-january-data-download.csv
 
 [dest_directory]
-dailymed=/opt/airflow/dags/jsonify/src/types/xml_files
-orangebook=/opt/airflow/dags/jsonify/src/types/txt_files
-purplebook=/opt/airflow/dags/jsonify/src/types/csv_files
+# Must be the conversion input folders (jsonify.ini: base_input_folder)
+dailymed=/opt/airflow/dags/jsonify/input/xml_files
+orangebook=/opt/airflow/dags/jsonify/input/txt_files
+purplebook=/opt/airflow/dags/jsonify/input/csv_files
 
 [source_paths]
-# Paths within extracted archives (relative to base directory)
+# Paths within extracted archives (relative to base directory).
+# DailyMed: prescription/<YYYYMMDD>_<setId>/<documentId>.xml, searched recursively
 dailymed=prescription
 orangebook=orangebook
 purplebook=.
@@ -85,12 +87,35 @@ create_config_file "upload/upload.ini" "$UPLOAD_INI"
 
 # 2. Create jsonify/jsonify.ini
 read -r -d '' JSONIFY_INI << 'EOF' || true
+[general]
+conversion_method=python
+file_type=xml, csv, txt
+
 [folders]
 # Base folder for input files (before conversion)
-base_input_folder = /opt/airflow/dags/jsonify/input
-
+base_input_folder=/opt/airflow/dags/jsonify/input
 # Base folder for output JSON files (after conversion)
-base_output_folder = /opt/airflow/dags/jsonify/output
+base_output_folder=/opt/airflow/dags/jsonify/output
+# Data folder for state tracking
+data_folder=/opt/airflow/dags/jsonify/data
+
+[state_tracking]
+# Identifiers already written (prevents duplicates). Use a NEW, EMPTY set of
+# files for each build: deduplication applies within one build only.
+xml_processed=/opt/airflow/dags/jsonify/data/v3/xml_processed.txt
+csv_processed=/opt/airflow/dags/jsonify/data/v3/csv_processed.txt
+txt_processed=/opt/airflow/dags/jsonify/data/v3/txt_processed.txt
+
+[dailymed_updates]
+# <update folder name, lower case> = <date it was downloaded from DailyMed>,
+# written into every JSON record as "retrieved", e.g.
+# dm_spl_monthly_update_jun2026 = 2026-07-02
+
+[log_files]
+log_file=/opt/airflow/dags/jsonify/info/missing_fields_log.txt
+unconverted_file=/opt/airflow/dags/jsonify/info/unconverted_files.txt
+processed_medications_file=/opt/airflow/dags/jsonify/info/drugs.txt
+processing_summary_file=/opt/airflow/dags/jsonify/info/summary.txt
 
 [conversion]
 # Conversion settings
@@ -219,22 +244,17 @@ echo "Next Steps"
 echo "======================================================================"
 echo ""
 echo "1. Review the created configuration files and update with your values:"
-echo "   - upload/upload.ini (add your actual data source URLs)"
-echo "   - jsonify/jsonify.ini (verify paths)"
+echo "   - upload/upload.ini (data source URLs; dest_directory = jsonify/input/...)"
+echo "   - jsonify/jsonify.ini ([dailymed_updates] download dates; new state files per build)"
 echo ""
-echo "2. Update airflow/dags/utils/config.py to use correct paths:"
-echo "   Change: /app/upload/upload.ini"
-echo "   To:     /opt/airflow/dags/upload/upload.ini"
-echo "   (Do this for all config file paths)"
+echo "2. Build and start (Airflow 2.10 / Python 3.12, jsonifyer from PyPI):"
+echo "   ./docker.sh            clean start (removes Airflow history and Neo4j data)"
+echo "   ./docker.sh --keep     keeps the volumes"
 echo ""
-echo "3. Start your Docker containers:"
-echo "   docker-compose down -v"
-echo "   docker-compose up --build -d"
+echo "3. Check Airflow logs:"
+echo "   docker compose logs -f airflow"
 echo ""
-echo "4. Check Airflow logs:"
-echo "   docker-compose logs -f airflow"
-echo ""
-echo "5. Access Airflow UI:"
+echo "4. Access Airflow UI:"
 echo "   http://localhost:8080"
 echo "   Username: admin"
 echo "   Password: admin"

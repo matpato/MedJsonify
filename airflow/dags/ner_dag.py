@@ -58,7 +58,7 @@ default_args = {
 # Create a monthly scheduled DAG for NER processing
 with DAG(
     # DAG identifier used in the Airflow UI
-    dag_id='3_ner_dag',
+    dag_id='ner_dag',
     # Description of the DAG's purpose
     description='Named Entity Recognition process for biomedical entities extraction',
     # Default arguments for all tasks
@@ -146,37 +146,3 @@ with DAG(
 
     # Validation is the final step
     extract_entities >> validate_results
-
-# -------------------------------------------------------------------------------------------
-# EXAMPLE: Using NER directly in a task
-# -------------------------------------------------------------------------------------------
-
-def custom_entity_extraction_task(**kwargs):
-    """
-    Alternative task showing direct use of StandaloneBioNER
-    """
-    from NER.standalone_bioner import StandaloneBioNER
-    config = DAGConfig()
-    
-    # Initialize NER
-    ner = StandaloneBioNER(
-        data_dir=config.ontology_data_dir,
-        scripts_dir=config.ontology_scripts_dir
-    )
-    
-    # Extract entities from text
-    text = "Patient presents with diabetes mellitus and hypertension"
-    
-    # Extract disease entities
-    disease_entities = ner.extract_entities(text, 'doid')
-    
-    print(f"\nFound {len(disease_entities)} disease entities:")
-    for entity in disease_entities:
-        print(f"  - {entity['text']}: {entity.get('uri', 'N/A')}")
-    
-    # Extract chemical entities
-    chemical_entities = ner.extract_entities('glucose insulin aspirin', 'chebi')
-    
-    print(f"\nFound {len(chemical_entities)} chemical entities:")
-    for entity in chemical_entities:
-        print(f"  - {entity['text']}: {entity.get('uri', 'N/A')}")

@@ -11,10 +11,10 @@
 # named entity recognition, with proper dependencies between tasks.             #
 #                                                                               #  
 # For running individual stages, use the dedicated DAGs:                        #
-# - 1_data_acquisition_dag.py (download/extract)                                #
-# - 2_converter_dag.py (JSON conversion)                                        #
-# - 3_ner_dag.py (NER processing only)                                          #
-# - 4_neo4j_dag.py (Neo4j loading only)                                         #
+# - data_acquisition_dag.py (download/extract)                                #
+# - converter_dag.py (JSON conversion)                                        #
+# - ner_dag.py (NER processing only)                                          #
+# - neo4j_dag.py (Neo4j loading only)                                         #
 #                                                                               #  
 #################################################################################
 

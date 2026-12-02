@@ -1,5 +1,5 @@
 # Core dependencies
-beautifulsoup4>=4.9.3  # bs4 is not the correct package name
+beautifulsoup4>=4.9.3          # check: remove if `grep -rn "bs4" --include='*.py' .` finds nothing
 tqdm==4.67.1
 lxml>=4.9.0
 setuptools>=65.0.0
@@ -9,13 +9,13 @@ neo4j==5.28.0
 
 # Data processing
 pandas>=2.0.0
-openpyxl>=3.0.0
+openpyxl>=3.0.0                # check: remove if `grep -rn "openpyxl\|read_excel\|to_excel" --include='*.py' .` finds nothing
 
-# Chemistry (RDKit can be problematic)
-rdkit-pypi  # Use this instead of rdkit for pip installation
+# Chemistry
+rdkit>=2023.9.1                # was rdkit-pypi: that name stopped in 2022 and has no wheels for Python 3.12
 
 # String matching
-python-Levenshtein>=0.12.2  # Levenshtein alone might not work
+python-Levenshtein>=0.12.2
 fuzzywuzzy[speedup]>=0.18.0
 
 # NLP
@@ -24,7 +24,6 @@ owlready2==0.47
 
 # Note: apache-airflow should NOT be in requirements.txt
 # It's already in the base image and will cause conflicts
-# apache-airflow
 
-# Custom package
-jsonifyer==0.1.10
+# Conversion (XML/CSV/TXT -> JSON); 0.1.11: SPL class codes, subsection text, setId dedup
+jsonifyer==0.1.11

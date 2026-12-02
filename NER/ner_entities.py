@@ -1,3 +1,16 @@
+###############################################################################
+#                                                                             #
+# @file: ner_entities.py                                                      #
+# @description: Core entity identification for the NER                        #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
+#                                                                             #
+# Drugs: DrugBank (UNII, then name), ChEBI as fallback. Diseases: DOID, then  #
+# ORDO, then HPO, longest match first, one link per mention. Calls to         #
+# extract_entities.sh that time out or fail now RAISE an error (the file is   #
+# counted as failed) instead of silently returning no entities.               #
+#                                                                             #
+###############################################################################
 """
 Named Entities Processing - Core Logic Module 
 ============================================
@@ -8,9 +21,12 @@ for use by batch processing scripts.
 
 import os
 import json
+import time
 import subprocess
 from pathlib import Path
 from typing import List, Dict, Optional
+
+from database.spl_rules import is_active
 
 # ---------------------------------------------------------------------------------------- #
 # Configuration
@@ -19,6 +35,16 @@ from typing import List, Dict, Optional
 # Default paths - can be overridden via environment variables or function parameters
 DEFAULT_DATA_DIR = os.environ.get('NER_DATA_DIR', './ontologies/data')
 DEFAULT_SCRIPTS_DIR = os.environ.get('NER_SCRIPTS_DIR', './ontologies/scripts')
+
+# Time limit for one call of extract_entities.sh (seconds). Was 60: long
+# sections, with 4 files processed in parallel, could exceed it, and the
+# entities of that section were silently lost. Override with NER_SCRIPT_TIMEOUT.
+SCRIPT_TIMEOUT = int(os.environ.get('NER_SCRIPT_TIMEOUT', '600'))
+SLOW_CALL_SECONDS = 60          # calls slower than this are reported in the log
+
+
+class NERScriptError(RuntimeError):
+    """extract_entities.sh timed out or failed: the text was NOT fully searched."""
 
 # ---------------------------------------------------------------------------------------- #
 # Entity Identification Functions (Shell-based)
@@ -78,13 +104,20 @@ def get_onto_id(name: str,
     
     try:
         # Execute shell script
+        started = time.monotonic()
         result = subprocess.run(
             command,
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=SCRIPT_TIMEOUT,
             cwd=str(Path(scripts_dir).parent)
         )
+        elapsed = time.monotonic() - started
+        if elapsed > SLOW_CALL_SECONDS:
+            print(f"SLOW: extract_entities.sh took {elapsed:.0f} s for {len(name)} characters in {lexicon_name}")
+        if result.returncode != 0:
+            raise NERScriptError(f"extract_entities.sh failed (exit {result.returncode}) in "
+                                 f"{lexicon_name}: {result.stderr.strip()[:300]}")
         
         # Debug output
         if result.stderr:
@@ -126,11 +159,16 @@ def get_onto_id(name: str,
         return None
     
     except subprocess.TimeoutExpired:
-        print(f"ERROR: Script execution timed out after 60 seconds")
-        return None
+        # Not "no entities": the text was not searched. Fail, so the file is
+        # reported as failed and can be rerun, instead of losing entities silently.
+        print(f"ERROR: extract_entities.sh timed out after {SCRIPT_TIMEOUT} s "
+              f"({len(name)} characters, {lexicon_name})")
+        raise NERScriptError(f"timed out after {SCRIPT_TIMEOUT} s in {lexicon_name}")
+    except NERScriptError:
+        raise
     except Exception as e:
         print(f"ERROR executing script: {e}")
-        return None
+        raise NERScriptError(f"could not run extract_entities.sh: {e}") from e
 
 # ---------------------------------------------------------------------------------------- #
 # Disease Entity Extraction
@@ -267,7 +305,7 @@ def process_drug_data(drug_data: Dict,
 
     active_ingredients = [
         ingredient for ingredient in drug_data.get('ingredients', [])
-        if (ingredient.get('class_code') or '').upper().startswith('ACT')
+        if is_active(ingredient)
     ]
     first_active = active_ingredients[0] if active_ingredients else {}
     first_active_name = as_text(first_active.get('name'))

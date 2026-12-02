@@ -28,7 +28,7 @@ from airflow.models.variable import Variable
 # Create a monthly scheduled DAG for converting files to JSON format
 with DAG(
     # DAG identifier used in the Airflow UI
-    '2_converter_dag',
+    'converter_dag',
     # Description of the DAG's purpose
     description='Convert different types of files to JSON',
     # Schedule the DAG to run monthly

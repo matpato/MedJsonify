@@ -2,12 +2,15 @@
 
 ###############################################################################
 #                                                                             #
-# extract_entities.sh - Entity extraction with all matches                   #
+# @file: extract_entities.sh                                                  #
+# @description: Entity extraction with all matches                            #
+# @date: December 2026                                                        #
+# @version: 3.0                                                               #
 #                                                                             #
-# Usage: ./extract_entities.sh <text> <lexicon_name> [data_dir]              #
-#                                                                             #
-# Extracts ALL matching entities, including overlapping ones                 #
-# Output format: START\tEND\tENTITY\tURI (tab-separated)                     #
+# Usage: ./extract_entities.sh <text> <lexicon_name> [data_dir]               #
+# Output: START, END, ENTITY, URI (tab-separated). Safe to run in             #
+# parallel (private temporary files); text passed to Python through the       #
+# environment; hyphenated and apostrophe names matched as in the lexicon.     #
 #                                                                             #
 ###############################################################################
 
@@ -29,7 +32,9 @@ debug() {
 # Create stopwords file if missing
 create_stopwords() {
     if [ ! -f "$STOPWORDS_FILE" ]; then
-        cat > "$STOPWORDS_FILE" << 'EOF'
+        local tmp_sw
+        tmp_sw=$(mktemp "${STOPWORDS_FILE}.XXXXXX")
+        cat > "$tmp_sw" << 'EOF'
 the
 a
 an
@@ -87,6 +92,7 @@ that
 these
 those
 EOF
+        mv -f "$tmp_sw" "$STOPWORDS_FILE"      # atomic: other runs never see a half-written file
         debug "Created default stopwords file"
     fi
 }
@@ -179,8 +185,12 @@ debug "Preprocessing text..."
 # 1. Lowercase
 PROCESSED_TEXT=$(echo "$TEXT" | tr '[:upper:]' '[:lower:]')
 
-# 2. Replace punctuation with spaces
-PROCESSED_TEXT=$(echo "$PROCESSED_TEXT" | sed 's/[,.;:!?()-]/ /g')
+# 2. Replace punctuation with spaces. NOT the hyphen: the lexicons write a
+#    hyphen (and any other non-alphanumeric character) as "." ("niemann.pick
+#    disease"), so step 3 must turn it into "." too. Turned into a space, as
+#    before, "niemann-pick disease" could only match "pick disease" (DOID:11870,
+#    a dementia).
+PROCESSED_TEXT=$(echo "$PROCESSED_TEXT" | sed 's/[,.;:!?()]/ /g')
 
 # 3. Replace non-alphanumeric (except spaces) with dots
 PROCESSED_TEXT=$(echo "$PROCESSED_TEXT" | sed 's/[^a-z0-9 ]/./g')
@@ -192,10 +202,13 @@ PROCESSED_TEXT=$(echo "$PROCESSED_TEXT" | tr -s ' ')
 if [ $USE_STOPWORDS -eq 1 ] && [ -f "$STOPWORDS_FILE" ]; then
     debug "Removing stopwords..."
     # Build a temporary file with each word on a line
-    echo "$PROCESSED_TEXT" | tr ' ' '\n' > /tmp/words_temp.txt
+    # (a private temporary file: NER processes several files in parallel, and a
+    #  fixed name such as /tmp/words_temp.txt was overwritten by the other runs)
+    WORDS_TMP=$(mktemp)
+    echo "$PROCESSED_TEXT" | tr ' ' '\n' > "$WORDS_TMP"
     # Filter out stopwords using grep
-    PROCESSED_TEXT=$(grep -vxFf "$STOPWORDS_FILE" /tmp/words_temp.txt 2>/dev/null | tr '\n' ' ')
-    rm -f /tmp/words_temp.txt
+    PROCESSED_TEXT=$(grep -vxFf "$STOPWORDS_FILE" "$WORDS_TMP" 2>/dev/null | tr '\n' ' ')
+    rm -f "$WORDS_TMP"
 fi
 
 # 6. Normalize whitespace again after stopword removal
@@ -219,24 +232,24 @@ find_all_positions() {
     # Escape special regex characters for pattern matching
     pattern=$(echo "$pattern" | sed 's/\./[^ ]/g')
     
-    # Use Python for more reliable position finding
-    python3 << EOF
-import re
-import sys
-
-text = " ${ORIGINAL_LOWER} "
-entity = "${entity}"
-pattern = r'\b' + re.escape(entity).replace(r'\.', r'\w') + r'\b'
-
+    # Use Python for more reliable position finding. The texts are passed
+    # through the environment: pasted into the Python code (as before), a quote
+    # or backslash in the text broke the program and the entity was silently lost.
+    ENTITY="$entity" ORIGINAL_LOWER="$ORIGINAL_LOWER" ORIGINAL_TEXT="$ORIGINAL_TEXT" python3 -c '
+import os, re
+text = " " + os.environ["ORIGINAL_LOWER"] + " "
+original = os.environ["ORIGINAL_TEXT"]
+entity = os.environ["ENTITY"]
+# a "." in a lexicon entry stands for one non-alphanumeric character of the
+# text (a hyphen, an apostrophe...); before it was matched with \w, which never matches
+# those, so such entities were found but silently dropped
+pattern = r"\b" + re.escape(entity).replace(r"\.", r"[^\w\s]") + r"\b"
 for match in re.finditer(pattern, text, re.IGNORECASE):
-    # Adjust for the space we added at the beginning
+    # Adjust for the space added at the beginning
     start = match.start() - 1
     end = match.end() - 1
-    matched_text = text[match.start():match.end()].strip()
-    # Get the actual case from original text
-    actual_match = "${ORIGINAL_TEXT}"[start:end]
-    print(f"{start}\t{end}\t{actual_match}")
-EOF
+    print(f"{start}\t{end}\t{original[start:end]}")
+'
 }
 
 # Function to format output line (with or without URI based on SHOW_URI flag)
@@ -281,6 +294,17 @@ lookup_uri() {
         uri=$(grep -i "^${clean}${tab}" "$LINKS_FILE" 2>/dev/null | head -1 | cut -f2)
     fi
     
+    # Third try: entries written with a non-alphanumeric character where the
+    # entity has "." (e.g. "niemann.pick disease" for "niemann-pick disease",
+    # whatever the links file uses there). In grep's pattern "." is any one
+    # character; the entity holds only [a-z0-9 .] at this point.
+    if [ -z "$uri" ]; then
+        local raw=$(echo "$entity" | tr -s ' ' | sed 's/^ *//;s/ *$//' | tr '[:upper:]' '[:lower:]')
+        case "$raw" in *.*)
+            uri=$(grep -i "^l\{0,1\}${raw}${tab}" "$LINKS_FILE" 2>/dev/null | head -1 | cut -f2) ;;
+        esac
+    fi
+
     if [ -n "$uri" ]; then
         debug "    Found URI: $uri"
         echo "$uri"
@@ -334,7 +358,10 @@ TEMP_RESULTS=$(mktemp)
 # 1. Match multi-word phrases (3+ words)
 debug "Matching multi-word phrases..."
 for ((i=0; i<${#WORDS[@]}-2; i++)); do
-    for ((len=5; len>=3 && i+len<=${#WORDS[@]}; len--)); do
+    # (the length check is inside the loop: as part of the loop condition it
+    #  stopped the loop at len=5, so phrases in the last 4 words were never tried)
+    for ((len=5; len>=3; len--)); do
+        if (( i + len > ${#WORDS[@]} )); then continue; fi
         # Build phrase
         phrase="${WORDS[$i]}"
         for ((j=1; j<len; j++)); do

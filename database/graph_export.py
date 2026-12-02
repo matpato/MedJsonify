@@ -2,12 +2,15 @@
 #                                                                             #
 # @file: graph_export.py                                                      #
 # @description: Export Neo4j knowledge graph relationships to CSV files       #
-# @date: October 2026                                                         #
-# @version: 1.0                                                               #
+# @date: December 2026                                                        #
+# @version: 2.0                                                               #
 #                                                                             #
-# Exports two CSV files from the Neo4j knowledge graph:                       #
+# Exports from the Neo4j knowledge graph:                                     #
 #   - indicated.csv        : Drug -[has_indication]-> Disease                 #
 #   - contraindicated.csv  : Drug -[has_contraindication]-> Disease           #
+#   - indicated_provenance.csv, contraindicated_provenance.csv (v3):          #
+#     the same pairs, one row per DailyMed label they were extracted from     #
+#     (setId, document id, version, effective time, monthly update)           #
 #                                                                             #
 ###############################################################################
 
@@ -36,6 +39,31 @@ WHERE NOT dis.id IN $excluded
 RETURN d.id AS drug_code, dis.id AS disease_code
 ORDER BY d.id, dis.id
 """
+
+# Provenance: the same filters as above, one row per (pair, label)
+_PROVENANCE_RETURN = """
+WITH d, dis, CASE WHEN size(coalesce(r.set_ids, [])) = 0 THEN [null] ELSE r.set_ids END AS sids
+UNWIND sids AS sid
+OPTIONAL MATCH (l:Label {set_id: sid})
+RETURN d.id AS drug_code, dis.id AS disease_code, sid AS set_id,
+       l.document_id AS document_id, l.version AS version,
+       l.effective_time AS effective_time, l.source_update AS source_update
+ORDER BY drug_code, disease_code, set_id
+"""
+
+QUERY_INDICATED_PROVENANCE = f"""
+MATCH (d:Drug)-[r:{REL_INDICATION}]->(dis:Disease)
+WHERE NOT dis.id IN $excluded
+  AND NOT (d)-[:{REL_CONTRAINDICATION}]->(dis)
+""" + _PROVENANCE_RETURN
+
+QUERY_CONTRAINDICATED_PROVENANCE = f"""
+MATCH (d:Drug)-[r:{REL_CONTRAINDICATION}]->(dis:Disease)
+WHERE NOT dis.id IN $excluded
+""" + _PROVENANCE_RETURN
+
+PROVENANCE_FIELDS = ['drug_code', 'disease_code', 'set_id', 'document_id', 'version',
+                     'effective_time', 'source_update']
 
 QUERY_CONTRAINDICATED = f"""
 MATCH (d:Drug)-[:{REL_CONTRAINDICATION}]->(dis:Disease)
@@ -97,6 +125,19 @@ def export_graph_to_csv(uri: str,
             results['contraindicated'] = {'path': contraindicated_path, 'rows': len(records)}
             logging.info(f"  Wrote {len(records)} rows -> {contraindicated_path}")
 
+            # --- provenance (with a header row: these files are for people and audits) ---
+            for name, query in (('indicated_provenance', QUERY_INDICATED_PROVENANCE),
+                                ('contraindicated_provenance', QUERY_CONTRAINDICATED_PROVENANCE)):
+                path = os.path.join(output_dir, f'{name}.csv')
+                rows = session.run(query, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
+                _write_csv(path, fieldnames=PROVENANCE_FIELDS, rows=rows, header=True)
+                pairs = {(r['drug_code'], r['disease_code']) for r in rows}
+                no_label = sum(1 for r in rows if not r['set_id'])
+                results[name] = {'path': path, 'rows': len(rows), 'pairs': len(pairs),
+                                 'without_label': no_label}
+                logging.info(f"  Wrote {len(rows)} rows ({len(pairs)} pairs, "
+                             f"{no_label} without a label) -> {path}")
+
     finally:
         driver.close()
 
@@ -107,10 +148,12 @@ def export_graph_to_csv(uri: str,
 # Helper
 # ---------------------------------------------------------------------------- #
 
-def _write_csv(path: str, fieldnames: list, rows: list):
-    """Write a list of dicts to a CSV file (no header row)."""
+def _write_csv(path: str, fieldnames: list, rows: list, header: bool = False):
+    """Write a list of dicts to a CSV file (no header row unless header=True)."""
     with open(path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
+        if header:
+            writer.writeheader()
         writer.writerows(rows)
 
 
