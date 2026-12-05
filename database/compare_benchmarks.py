@@ -120,6 +120,8 @@ def norm_id(raw):
     m = re.search(r"/([A-Za-z]+)_([A-Za-z0-9]+)$", s)
     if m and ("://" in s):
         prefix, local = m.group(1), m.group(2)
+    elif re.fullmatch(r"[A-Za-z]+_[A-Za-z0-9]+", s):      # graph style: Orphanet_558, DOID_1040
+        prefix, local = s.split("_", 1)
     elif ":" in s:
         prefix, local = s.split(":", 1)
         # SNOMEDCT_US_2023_03_01:12345 -> SNOMEDCT_US
