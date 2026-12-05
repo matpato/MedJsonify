@@ -17,7 +17,7 @@ Works with Python 3.8+. Reads only; never changes the full file.
 import json
 import os
 import sys
-from collections import Counter
+from collections import Counter  
 
 MAX_LIST = 20          # lists longer than this are replaced by their length
 TOP_SLOW = 10          # slowest files to keep

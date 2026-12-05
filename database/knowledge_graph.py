@@ -36,6 +36,17 @@ EXCLUDED_DISEASE_IDS = {
     "Orphanet_118666",    # matched "type"
     "Orphanet_509260",    # matched "sharp"
     "Orphanet_118032",    # matched "pox"
+    # v3 full data (2026-12-05): ordinary words, substances and effects matched as diseases
+    "Orphanet_123070",    # matched "simple"
+    "Orphanet_361071",    # matched "minor"
+    "Orphanet_119576",    # matched "albumin" (a protein / product)
+    "Orphanet_513968",    # matched "castor" (castor oil)
+    "Orphanet_51890",     # matched "acnes" (C. acnes, a bacterium)
+    "Orphanet_461326",    # matched "prism"
+    "Orphanet_471344",    # matched "delta"
+    "Orphanet_210272",    # matched "mdd" (= major depressive disorder in labels)
+    "Orphanet_118032",    # matched "pox"
+    "DOID:0060145",       # matched "analgesia" (the drug's effect, not a disease)
 }
 
 # Short mentions: after lower-casing, a single word of up to 4 letters is
@@ -359,7 +370,10 @@ def _disease_entities(section):
                 continue
             raw_id = next((entity.get(f) for f in id_fields if entity.get(f)), None)
             name = _clean_disease_name(entity.get("text") or entity.get("disease"))
-            disease_id = canonical_disease(clean_id(raw_id), name)
+            orig_id = clean_id(raw_id)
+            # v3.1: an excluded ORDO/HPO id keeps its own id (not mapped to DO), so the
+            # cleanup (is_excluded_disease) still recognises and removes it
+            disease_id = orig_id if orig_id in EXCLUDED_DISEASE_IDS else canonical_disease(orig_id, name)
             if disease_id and (disease_id not in best or len(name) > len(best[disease_id])):
                 best[disease_id] = name
     for disease_id, name in best.items():

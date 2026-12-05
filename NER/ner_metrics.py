@@ -1,9 +1,6 @@
 """
 NER metrics: collect what a NER run did and save it as one JSON report.
 
-# v3.1 (2026-12-04): save_report also writes ner_summary_<ts>.json 
-(summarize_ner_metrics.write_summary)
-
 The report records, for one run:
   - the version of each ontology used (read from the <name>_version.txt files
     written by process_ontology.sh), so the results can be reproduced;

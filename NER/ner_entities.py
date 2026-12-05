@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import List, Dict, Optional
 
 from database.spl_rules import is_active
+import re
 
 # ---------------------------------------------------------------------------------------- #
 # Configuration
@@ -45,6 +46,28 @@ SLOW_CALL_SECONDS = 60          # calls slower than this are reported in the log
 
 class NERScriptError(RuntimeError):
     """extract_entities.sh timed out or failed: the text was NOT fully searched."""
+
+# v3.1 (2026-12-05): combination products in the Orange Book ("A; B") and Purple Book
+# ("x and y-abcd", "x, y, and z-abcd") are split into their parts for the drug lookup.
+_OB_SPLIT = re.compile(r'\s*;\s*')
+_PB_SPLIT = re.compile(r'\s*,\s*and\s+|\s+and\s+|\s*,\s*', re.I)
+_FDA_SUFFIX = re.compile(r'-[a-z]{4}$')          # biologic suffixes: -tqjs, -zzxf, ...
+
+
+def split_combination(ingredient_field: str, proper_name: str) -> list:
+    """Parts of a combination product name, or [] if it is not a combination.
+    Orange Book 'Ingredient' uses ';'; Purple Book 'Proper Name' uses 'and'."""
+    if ingredient_field and ';' in ingredient_field:
+        parts = _OB_SPLIT.split(ingredient_field)
+    elif proper_name and re.search(r'\sand\s', proper_name, re.I):
+        parts = [_FDA_SUFFIX.sub('', p.strip()) for p in _PB_SPLIT.split(proper_name)]
+    else:
+        return []
+    parts = [p.strip(' .') for p in parts if p and p.strip(' .')]
+    if len(parts) < 2 or any(len(re.sub(r'[^A-Za-z]', '', p)) < 4 for p in parts):
+        return []                                   # not a clean combination: leave as is
+    return parts
+
 
 # ---------------------------------------------------------------------------------------- #
 # Entity Identification Functions (Shell-based)
@@ -313,6 +336,35 @@ def process_drug_data(drug_data: Dict,
     # Names to try, most specific first; the first active ingredient is the last resort
     candidate_names = [n for n in (ingredient_name_field, trade_name, proper_name,
                                    generic_name, first_active_name) if n]
+
+    
+    # v3.1: Orange Book / Purple Book combination products -> one drug entry per part.
+    # Only for records without an ingredients list (DailyMed labels list them separately).
+    if not drug_data.get('ingredients'):
+        parts = split_combination(ingredient_name_field, proper_name)
+        if parts:
+            combo_name = ingredient_name_field or proper_name
+            entries = []
+            for part in parts:
+                entry = {'name': part, 'component_of': combo_name}
+                info, how = drugbank_lookup(part)
+                if info and how != 'fuzzy':                     # exact matches only for parts
+                    entry['drugbank_id'] = drugbank_url(info)
+                    entry['match'] = how
+                else:
+                    chebi_id = get_onto_id(part, onto='chebi',
+                                           data_dir=data_dir, scripts_dir=scripts_dir)
+                    if chebi_id:
+                        entry['chebi_id'] = chebi_id
+                        entry['match'] = 'chebi'
+                entries.append(entry)
+            if any('drugbank_id' in e or 'chebi_id' in e for e in entries):
+                print(f"Combination '{combo_name}': {len(entries)} parts, "
+                      f"{sum('drugbank_id' in e for e in entries)} in DrugBank")
+                drug_data['drug'] = entries
+                drug_data['combination'] = combo_name
+                return drug_data
+            # no part matched: fall through to the usual lookup below
 
     # PHASE 2: DrugBank lookup (primary source): the first active ingredient's
     # UNII code (DailyMed) first, then the names

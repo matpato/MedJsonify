@@ -32,7 +32,7 @@ try:
 except ImportError:
     from knowledge_graph import process_xml_file, normalize_routes, is_excluded_disease
 
-COLUMNS = ['D', 'Dis', 'R', 'Y', 'Ind', 'CI', 'Adm', 'AY']
+COLUMNS = ['D', 'Dc', 'Dis', 'R', 'Y', 'Ind', 'CI', 'Adm', 'AY']
 
 
 class CountingHandler:
@@ -41,6 +41,7 @@ class CountingHandler:
     def __init__(self, cleanup=False):
         self.cleanup = cleanup
         self.c = {k: set() for k in COLUMNS}
+        self.first_year = {}          # drug -> earliest approval year (as the graph keeps it)
 
     def insert_data(self, drug, diseases, indications, contraindications):
         keep = (lambda x: not is_excluded_disease(x)) if self.cleanup else (lambda x: True)
@@ -49,9 +50,11 @@ class CountingHandler:
         for x in filter(keep, indications):
             self.c['Ind'].add((d, x['id']))
             self.c['Dis'].add(x['id'])
+            self.c['Dc'].add(d)
         for x in filter(keep, contraindications):
             self.c['CI'].add((d, x['id']))
             self.c['Dis'].add(x['id'])
+            self.c['Dc'].add(d)
         for r in normalize_routes(drug.get('admin_route')):
             self.c['R'].add(r)
             self.c['Adm'].add((d, r))
@@ -59,9 +62,8 @@ class CountingHandler:
             year = int(drug.get('approval_year')) if drug.get('approval_year') else None
         except (TypeError, ValueError):
             year = None
-        if year:
-            self.c['Y'].add(year)
-            self.c['AY'].add((d, year))
+        if year and (d not in self.first_year or year < self.first_year[d]):
+            self.first_year[d] = year
 
 
 def json_files(folder):
@@ -84,6 +86,10 @@ def main():
             process_xml_file(path, s2, active_only=False)
             process_xml_file(path, s3)
             process_xml_file(path, s4)
+
+    for h in (s2, s3, s4):
+        h.c['AY'] = set(h.first_year.items())
+        h.c['Y'] = set(h.first_year.values())
 
     rows = [('S2', 'After NER and entity linking', s2.c),
             ('S3', 'After active-ingredient filtering', s3.c),

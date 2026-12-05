@@ -72,6 +72,37 @@ RETURN d.id AS drug_code, dis.id AS disease_code
 ORDER BY d.id, dis.id
 """
 
+# v3.1 (2026-12-05): drug and disease attribute tables for the drugs/diseases in the exports
+QUERY_DRUG_ATTRIBUTES = """
+MATCH (d:Drug) WHERE d.id IN $ids
+OPTIONAL MATCH (d)-[:has_approved_year]->(y:ApprovalYear)
+WITH d, collect(DISTINCT y.year) AS years
+OPTIONAL MATCH (d)-->(r:AdminRoute)
+RETURN d.id AS code, properties(d) AS props, years, collect(DISTINCT r.name) AS routes
+"""
+QUERY_DISEASE_ATTRIBUTES = """
+MATCH (x:Disease) WHERE x.id IN $ids
+RETURN x.id AS code, properties(x) AS props, [] AS years
+"""
+
+
+def _write_attributes(path: str, rows: list):
+    """One row per node: code, then every node property as a column (lists joined
+    with '|'), then the linked approval year(s) if any. Header included."""
+    import csv
+    keys = sorted({k for r in rows for k in (r['props'] or {}) if k != 'id'})
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['code'] + keys + ['approval_year', 'routes'])
+        for r in sorted(rows, key=lambda r: str(r['code'])):
+            props = r['props'] or {}
+            cells = ['|'.join(map(str, v)) if isinstance(v, list) else ('' if v is None else v)
+                     for v in (props.get(k) for k in keys)]
+            years = '|'.join(sorted(str(v) for v in r['years'] if v is not None))
+            routes = '|'.join(sorted(str(v) for v in r.get('routes') or [] if v))
+            w.writerow([r['code']] + cells + [years, routes])
+    return len(rows)
+
 
 # ---------------------------------------------------------------------------- #
 # Export function
@@ -111,6 +142,8 @@ def export_graph_to_csv(uri: str,
             # --- indicated.csv ---
             logging.info("Exporting indicated relationships...")
             records = session.run(QUERY_INDICATED, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
+            drug_ids = {r['drug_code'] for r in records}
+            disease_ids = {r['disease_code'] for r in records}
             records = [{'drug:code': r['drug_code'], 'disease:code': r['disease_code']} for r in records]
             _write_csv(indicated_path, fieldnames=['drug:code', 'disease:code'], rows=records)
             results['indicated'] = {'path': indicated_path, 'rows': len(records)}
@@ -120,6 +153,8 @@ def export_graph_to_csv(uri: str,
             # --- contraindicated.csv ---
             logging.info("Exporting contraindicated relationships...")
             records = session.run(QUERY_CONTRAINDICATED, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
+            drug_ids |= {r['drug_code'] for r in records}
+            disease_ids |= {r['disease_code'] for r in records}
             records = [{'drug:code': r['drug_code'], 'disease:code': r['disease_code']} for r in records]
             _write_csv(contraindicated_path, fieldnames=['drug:code', 'disease:code'], rows=records)
             results['contraindicated'] = {'path': contraindicated_path, 'rows': len(records)}
@@ -137,6 +172,13 @@ def export_graph_to_csv(uri: str,
                                  'without_label': no_label}
                 logging.info(f"  Wrote {len(rows)} rows ({len(pairs)} pairs, "
                              f"{no_label} without a label) -> {path}")
+                
+            # --- drugs.csv, diseases.csv (v3.1) ---
+            for name, query, ids in (('drugs', QUERY_DRUG_ATTRIBUTES, drug_ids),
+                                    ('diseases', QUERY_DISEASE_ATTRIBUTES, disease_ids)):
+                rows = session.run(query, ids=sorted(ids)).data()
+                n = _write_attributes(os.path.join(output_dir, f'{name}.csv'), rows)
+                print(f"{name}.csv: {n} rows (of {len(ids)} codes in the exports)")
 
     finally:
         driver.close()

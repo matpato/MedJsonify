@@ -82,7 +82,8 @@ def parse_year(text) -> Optional[int]:
     if m:
         yy = int(m.group(1))
         # 00..(this year) -> 2000s, later -> 1900s (e.g. 03 -> 2003, 46 -> 1946)
-        return 2000 + yy if yy <= datetime.date.today().year % 100 else 1900 + yy
+        cutoff = int(os.environ.get('SNAPSHOT_YEAR', '2026')) % 100
+        return 2000 + yy if yy <= cutoff else 1900 + yy
     return None
 
 
