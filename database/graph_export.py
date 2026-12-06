@@ -20,10 +20,10 @@ import os
 from neo4j import GraphDatabase
 
 try:
-    from database.knowledge_graph import (EXCLUDED_DISEASE_IDS,      # inside Airflow
+    from database.knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,   # inside Airflow
                                           REL_INDICATION, REL_CONTRAINDICATION)
 except ImportError:
-    from knowledge_graph import (EXCLUDED_DISEASE_IDS,               # standalone run
+    from knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,            # standalone run
                                  REL_INDICATION, REL_CONTRAINDICATION)
 
 
@@ -92,7 +92,7 @@ def _write_attributes(path: str, rows: list):
     import csv
     keys = sorted({k for r in rows for k in (r['props'] or {}) if k != 'id'})
     with open(path, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator='\n')
         w.writerow(['code'] + keys + ['approval_year', 'routes'])
         for r in sorted(rows, key=lambda r: str(r['code'])):
             props = r['props'] or {}
@@ -115,18 +115,10 @@ def export_graph_to_csv(uri: str,
     """
     Export drug-disease relationships from Neo4j to CSV files.
 
-    Args:
-        uri:        Neo4j connection URI
-        user:       Neo4j username
-        password:   Neo4j password
-        output_dir: Directory where CSVs will be written
+    v3.2 (2026-12-06): ChEBI forms of DrugBank drugs (DRUG_CANONICAL_IDS) are mapped to
+    the DrugBank ID, and the contraindication veto is applied again after the merge.
 
-    Returns:
-        Dictionary with output file paths and row counts, e.g.
-        {
-            'indicated':       {'path': '...', 'rows': N},
-            'contraindicated': {'path': '...', 'rows': N},
-        }
+    Returns a dictionary with output file paths and row counts.
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -138,33 +130,41 @@ def export_graph_to_csv(uri: str,
 
     try:
         with driver.session() as session:
+            excl = sorted(EXCLUDED_DISEASE_IDS)
+            canon = lambda x: DRUG_CANONICAL_IDS.get(x, x)
 
-            # --- indicated.csv ---
-            logging.info("Exporting indicated relationships...")
-            records = session.run(QUERY_INDICATED, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
-            drug_ids = {r['drug_code'] for r in records}
-            disease_ids = {r['disease_code'] for r in records}
-            records = [{'drug:code': r['drug_code'], 'disease:code': r['disease_code']} for r in records]
-            _write_csv(indicated_path, fieldnames=['drug:code', 'disease:code'], rows=records)
-            results['indicated'] = {'path': indicated_path, 'rows': len(records)}
-            logging.info(f"  Wrote {len(records)} rows -> {indicated_path}")
-
-
-            # --- contraindicated.csv ---
-            logging.info("Exporting contraindicated relationships...")
-            records = session.run(QUERY_CONTRAINDICATED, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
-            drug_ids |= {r['drug_code'] for r in records}
-            disease_ids |= {r['disease_code'] for r in records}
-            records = [{'drug:code': r['drug_code'], 'disease:code': r['disease_code']} for r in records]
-            _write_csv(contraindicated_path, fieldnames=['drug:code', 'disease:code'], rows=records)
-            results['contraindicated'] = {'path': contraindicated_path, 'rows': len(records)}
-            logging.info(f"  Wrote {len(records)} rows -> {contraindicated_path}")
+            # --- pairs: ChEBI forms mapped to the DrugBank drug, then the veto again ---
+            ind = {(canon(r['drug_code']), r['disease_code'])
+                   for r in session.run(QUERY_INDICATED, excluded=excl).data()}
+            ci = {(canon(r['drug_code']), r['disease_code'])
+                  for r in session.run(QUERY_CONTRAINDICATED, excluded=excl).data()}
+            vetoed = ind & ci
+            ind -= vetoed
+            results['veto_after_merge'] = {'path': indicated_path, 'rows': len(vetoed),
+                                           'pairs': sorted(vetoed)}
+            logging.info(f"  Veto after the drug-ID merge: {len(vetoed)} pair(s) removed "
+                         f"from indicated {sorted(vetoed)}")
+            for name, path, pairs in (('indicated', indicated_path, ind),
+                                      ('contraindicated', contraindicated_path, ci)):
+                rows = [{'drug:code': d, 'disease:code': x} for d, x in sorted(pairs)]
+                _write_csv(path, fieldnames=['drug:code', 'disease:code'], rows=rows)
+                results[name] = {'path': path, 'rows': len(rows)}
+                logging.info(f"  Wrote {len(rows)} rows -> {path}")
+            drug_ids = {d for d, _ in ind | ci}
+            disease_ids = {x for _, x in ind | ci}
 
             # --- provenance (with a header row: these files are for people and audits) ---
-            for name, query in (('indicated_provenance', QUERY_INDICATED_PROVENANCE),
-                                ('contraindicated_provenance', QUERY_CONTRAINDICATED_PROVENANCE)):
+            for name, query, keep in (('indicated_provenance', QUERY_INDICATED_PROVENANCE, ind),
+                                      ('contraindicated_provenance', QUERY_CONTRAINDICATED_PROVENANCE, ci)):
                 path = os.path.join(output_dir, f'{name}.csv')
-                rows = session.run(query, excluded=sorted(EXCLUDED_DISEASE_IDS)).data()
+                rows, seen = [], set()
+                for r in session.run(query, excluded=excl).data():
+                    r['drug_code'] = canon(r['drug_code'])
+                    key = tuple(r.get(f) for f in PROVENANCE_FIELDS)
+                    if (r['drug_code'], r['disease_code']) in keep and key not in seen:
+                        seen.add(key)
+                        rows.append(r)
+                rows.sort(key=lambda r: (r['drug_code'], r['disease_code'], str(r['set_id'])))
                 _write_csv(path, fieldnames=PROVENANCE_FIELDS, rows=rows, header=True)
                 pairs = {(r['drug_code'], r['disease_code']) for r in rows}
                 no_label = sum(1 for r in rows if not r['set_id'])
@@ -172,13 +172,23 @@ def export_graph_to_csv(uri: str,
                                  'without_label': no_label}
                 logging.info(f"  Wrote {len(rows)} rows ({len(pairs)} pairs, "
                              f"{no_label} without a label) -> {path}")
-                
-            # --- drugs.csv, diseases.csv (v3.1) ---
-            for name, query, ids in (('drugs', QUERY_DRUG_ATTRIBUTES, drug_ids),
-                                    ('diseases', QUERY_DISEASE_ATTRIBUTES, disease_ids)):
-                rows = session.run(query, ids=sorted(ids)).data()
-                n = _write_attributes(os.path.join(output_dir, f'{name}.csv'), rows)
-                print(f"{name}.csv: {n} rows (of {len(ids)} codes in the exports)")
+
+            # --- drugs.csv, diseases.csv (merged ChEBI forms: DrugBank row kept, else renamed) ---
+            src = {s for s, t in DRUG_CANONICAL_IDS.items() if t in drug_ids}
+            drug_rows = session.run(QUERY_DRUG_ATTRIBUTES, ids=sorted(drug_ids | src)).data()
+            have = {r['code'] for r in drug_rows}
+            kept = []
+            for r in drug_rows:
+                if r['code'] in DRUG_CANONICAL_IDS:
+                    if DRUG_CANONICAL_IDS[r['code']] in have:
+                        continue
+                    r = dict(r, code=DRUG_CANONICAL_IDS[r['code']])
+                kept.append(r)
+            n = _write_attributes(os.path.join(output_dir, 'drugs.csv'), kept)
+            print(f"drugs.csv: {n} rows (of {len(drug_ids)} codes in the exports)")
+            rows = session.run(QUERY_DISEASE_ATTRIBUTES, ids=sorted(disease_ids)).data()
+            n = _write_attributes(os.path.join(output_dir, 'diseases.csv'), rows)
+            print(f"diseases.csv: {n} rows (of {len(disease_ids)} codes in the exports)")
 
     finally:
         driver.close()
@@ -193,7 +203,7 @@ def export_graph_to_csv(uri: str,
 def _write_csv(path: str, fieldnames: list, rows: list, header: bool = False):
     """Write a list of dicts to a CSV file (no header row unless header=True)."""
     with open(path, 'w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator='\n')
         if header:
             writer.writeheader()
         writer.writerows(rows)

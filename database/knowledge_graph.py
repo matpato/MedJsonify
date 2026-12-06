@@ -19,6 +19,7 @@ import re
 from neo4j import GraphDatabase
 from datetime import datetime
 
+
 # Generic ontology terms that are not real diseases. Linking drugs to them creates
 # hub nodes that connect unrelated drugs and distort downstream analyses.
 # Add or remove IDs here; the filter applies to nodes and to the drug-disease relations.
@@ -48,6 +49,52 @@ EXCLUDED_DISEASE_IDS = {
     "Orphanet_118032",    # matched "pox"
     "DOID:0060145",       # matched "analgesia" (the drug's effect, not a disease)
 }
+# v3.2 (2026-12-06): found when building the PharmaLinkDB v3 similarities.
+# Generic DO term (direct child of DOID:4) and ORDO gene/protein classes (outside
+# 'clinical entity') matched by NER. Removed at export.
+EXCLUDED_DISEASE_IDS = set(EXCLUDED_DISEASE_IDS) | {
+    "DOID:14566",        # disease of cellular proliferation (generic)
+    "Orphanet_121311",   # epidermal growth factor receptor
+    "Orphanet_459043",   # membrane metalloendopeptidase
+    "Orphanet_121386",   # apolipoprotein B
+    "Orphanet_118138",   # parathyroid hormone
+    "Orphanet_120558",   # xanthine dehydrogenase
+    "Orphanet_201089",   # epidermal growth factor
+    "Orphanet_118943",   # arginine vasopressin
+    "Orphanet_122574",   # interferon gamma
+    "Orphanet_132262",   # fibroblast growth factor receptor 2
+    "Orphanet_121984",   # glucose-6-phosphate dehydrogenase
+    "Orphanet_168409",   # platelet derived growth factor subunit B
+    "Orphanet_122862",   # KIT proto-oncogene
+    "Orphanet_159526",   # dihydrofolate reductase
+    "Orphanet_220919",   # folate receptor 1
+    "Orphanet_173230",   # alpha fetoprotein
+    "Orphanet_119199",   # cystathionine beta-synthase
+    "Orphanet_244693",   # solute carrier family 6 member 3
+    "Orphanet_123675",   # N-acetylglutamate synthase
+    "Orphanet_120969",   # cytochrome P450 family 19 subfamily A member 1
+    "Orphanet_123038",   # leptin receptor
+    "Orphanet_124131",   # proprotein convertase subtilisin/kexin type 1
+    "Orphanet_117771",   # adenosine deaminase
+    "Orphanet_121802",   # fibroblast growth factor receptor 1
+    "Orphanet_583333",   # angiopoietin 2
+    "Orphanet_132285",   # androgen receptor
+    "Orphanet_121047",   # dopa decarboxylase
+    "Orphanet_118716",   # sucrase-isomaltase
+}
+
+# v3.2 (2026-12-06): ChEBI forms (salts, solvates, hydrates) of drugs that have a
+# DrugBank ID. NER fell back to ChEBI because DrugBank 5.1.13 has no entry for the
+# salt form. The export maps them to the DrugBank drug and applies the veto again.
+DRUG_CANONICAL_IDS = {
+    "CHEBI:2679":  "DB00182",  # amphetamine aspartate monohydrate -> amphetamine
+    "CHEBI:34647": "DB01190",  # clindamycin palmitate hydrochloride -> clindamycin
+    "CHEBI:39548": "DB01076",  # atorvastatin calcium propylene glycol solvate -> atorvastatin
+    "CHEBI:85078": "DB06292",  # dapagliflozin propanediol -> dapagliflozin
+    "CHEBI:8868":  "DB00884",  # risedronate sodium hemipentahydrate -> risedronic acid
+    "CHEBI:75991": "DB08911",  # trametinib dimethyl sulfoxide -> trametinib
+}
+
 
 # Short mentions: after lower-casing, a single word of up to 4 letters is
 # ambiguous (an English word such as "not", "type", "men", "face", or an
