@@ -147,7 +147,7 @@ def export_graph_to_csv(uri: str,
             for name, path, pairs in (('indicated', indicated_path, ind),
                                       ('contraindicated', contraindicated_path, ci)):
                 rows = [{'drug:code': d, 'disease:code': x} for d, x in sorted(pairs)]
-                _write_csv(path, fieldnames=['drug:code', 'disease:code'], rows=rows)
+                _write_csv(path, fieldnames=['drug:code', 'disease:code'], rows=rows, header=True)
                 results[name] = {'path': path, 'rows': len(rows)}
                 logging.info(f"  Wrote {len(rows)} rows -> {path}")
             drug_ids = {d for d, _ in ind | ci}
