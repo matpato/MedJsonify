@@ -86,21 +86,21 @@ RETURN x.id AS code, properties(x) AS props, [] AS years
 """
 
 
-def _write_attributes(path: str, rows: list):
+def _write_attributes(path: str, rows: list, drug_columns: bool = True):
     """One row per node: code, then every node property as a column (lists joined
     with '|'), then the linked approval year(s) if any. Header included."""
     import csv
     keys = sorted({k for r in rows for k in (r['props'] or {}) if k != 'id'})
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f, lineterminator='\n')
-        w.writerow(['code'] + keys + ['approval_year', 'routes'])
+        w.writerow(['code'] + keys + (['approval_year', 'routes'] if drug_columns else []))
         for r in sorted(rows, key=lambda r: str(r['code'])):
             props = r['props'] or {}
             cells = ['|'.join(map(str, v)) if isinstance(v, list) else ('' if v is None else v)
                      for v in (props.get(k) for k in keys)]
             years = '|'.join(sorted(str(v) for v in r['years'] if v is not None))
             routes = '|'.join(sorted(str(v) for v in r.get('routes') or [] if v))
-            w.writerow([r['code']] + cells + [years, routes])
+            w.writerow([r['code']] + cells + ([years, routes] if drug_columns else []))
     return len(rows)
 
 
@@ -187,7 +187,7 @@ def export_graph_to_csv(uri: str,
             n = _write_attributes(os.path.join(output_dir, 'drugs.csv'), kept)
             print(f"drugs.csv: {n} rows (of {len(drug_ids)} codes in the exports)")
             rows = session.run(QUERY_DISEASE_ATTRIBUTES, ids=sorted(disease_ids)).data()
-            n = _write_attributes(os.path.join(output_dir, 'diseases.csv'), rows)
+            n = _write_attributes(os.path.join(output_dir, 'diseases.csv'), rows, drug_columns=False)
             print(f"diseases.csv: {n} rows (of {len(disease_ids)} codes in the exports)")
 
     finally:
