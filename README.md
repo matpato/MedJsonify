@@ -513,11 +513,15 @@ If you use MedJsonify in your research, please cite:
    doi      = {10.1109/IV68685.2025.00074}
 }
 
-@inproceedings{Pereira2025,
+@software{pereira2026medjsonify_code,
   author    = {Pereira, Ana Carolina and Pato, Matilde and Datia, Nuno},
-  title     = {Knowledge Graphs as Educational Tools in Biomedical Education},
-  booktitle = {12th ACM Celebration of Women in Computing: womENcourage 2025},
-  year      = {2025}
+  title     = {{MedJsonify}: a pipeline for extracting drug indications and contraindications from {DailyMed} labels},
+  version   = {3.2.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25065065},
+  url       = {https://github.com/matpato/MedJsonify},
+  note      = {Git tag v3.2.0, commit d146220b89579602edd033442f9c420e4f3a89ab}
 }
 ```
 
