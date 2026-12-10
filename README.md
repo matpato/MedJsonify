@@ -466,9 +466,9 @@ Files written by the containers may belong to another user or group (`root`). Re
 
 | Ontology | Latest release | PharmaLinkDB v3 | Size |
 |---|---|---|---|
-| DOID | http://purl.obolibrary.org/obo/doid.owl | `…/doid/releases/2026-06-30/doid.owl` | ~40 MB |
-| ChEBI (lite) | http://purl.obolibrary.org/obo/chebi/chebi_lite.owl | `…/chebi/253/chebi_lite.owl` | ~200 MB |
-| HPO | http://purl.obolibrary.org/obo/hp.owl | `…/hp/releases/2026-06-23/hp.owl` | ~50 MB |
+| DOID | http://purl.obolibrary.org/obo/doid.owl | `https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/v2026-06-30/src/ontology/doid.owl` | ~40 MB |
+| ChEBI (lite) | http://purl.obolibrary.org/obo/chebi/chebi_lite.owl | `https://ftp.ebi.ac.uk/pub/databases/chebi/archive/rel253/ontology/chebi_lite.owl` | ~200 MB |
+| HPO | http://purl.obolibrary.org/obo/hp.owl | `https://github.com/obophenotype/human-phenotype-ontology/releases/download/v2026-06-23/hp.owl` | ~50 MB |
 | ORDO | https://www.orphadata.com/data/ontologies/ordo/last_version/ | `ORDO_en_4.9.owl` | ~100 MB |
 
 ### `process_ontology.sh`
