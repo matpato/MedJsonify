@@ -3,10 +3,11 @@
 # @file: make_sample.py                                                       #
 # @description: Build the MedJsonify test sample                              #
 # @date: December 2026                                                        #
-# @version: 3.0                                                               #
+# @version: 3.1                                                               #
 #                                                                             #
 # DailyMed: labels of the paper drugs (active ingredients or title) and       #
-# labels with several versions, ALL their versions in all updates, in         #
+# labels with several versions, and v3.2 export cases (salt forms, gene      #
+# classes); ALL their versions in all updates, in                             #
 # the DailyMed download layout. Orange / Purple Book: matching rows.          #
 #                                                                             #
 ###############################################################################
@@ -83,11 +84,11 @@ def match_terms(text, terms):
 # --------------------------------------------------------------------- XML ---
 
 def label_info(path):
-    """(drug terms in the ACTIVE ingredients or title, has inactive lactose)."""
+    """(drug terms in the ACTIVE ingredients or title, has inactive lactose, active ingredient names)."""
     try:
         root = ET.parse(path).getroot()
     except ET.ParseError:
-        return [], False
+        return [], False, ''
     t = root.find(f'{NS}title')
     title = ''.join(t.itertext()) if t is not None else ''
     actives, lactose = [], False
@@ -99,7 +100,7 @@ def label_info(path):
             actives.append(text)
         elif code == 'IACT' and 'lactose' in text.lower():
             lactose = True
-    return (match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)), lactose
+    return (match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)), lactose, ' '.join(actives)
 
 
 def index_downloads(downloads: Path):
@@ -118,23 +119,41 @@ def index_downloads(downloads: Path):
                 index[h['set_id']].append((upd.name, xml.parent, xml, h['version']))
     return [u.name for u in updates], index
 
+# v3.2 export rules: one label each whose ACTIVE ingredient name contains the text
+V32_CASES = {
+    'clindamycin palmitate': 'ChEBI salt form merged into DB01190; veto after the merge (colitis)',
+    'amphetamine aspartate': 'ChEBI salt form merged into DB00182',
+    'propylene glycol solvate': 'atorvastatin solvate (ChEBI) merged into DB01076',
+    'trametinib dimethyl sulfoxide': 'ChEBI form renamed to DB08911',
+    'osimertinib': 'EGFR named in the label: ORDO gene/protein class excluded at export',
+}
 
 def select_xml(index, per_drug, multi_version):
     """Chosen setIds with the reason, scanning updates newest first."""
     chosen, per = {}, collections.Counter()
     lactose_done = False
     # newest version of each setId decides the drug terms
+    v32_done = set()
     for set_id in sorted(index):
         newest = max(index[set_id], key=lambda r: (r[3] or -1))
-        terms, lactose = label_info(newest[2])
+        terms, lactose, actives = label_info(newest[2])
+        case = next((c for c in V32_CASES if c not in v32_done and c in actives.lower()), None)
         new = [t for t in terms if per[t] < per_drug]
-        if new:
+        if case:
+            chosen[set_id] = V32_CASES[case]
+            v32_done.add(case)
+            for t in terms:
+                per[t] += 1
+        elif new:
             chosen[set_id] = ', '.join(terms)
             for t in terms:
                 per[t] += 1
         elif not lactose_done and not terms and lactose:
             chosen[set_id] = 'lactose as inactive ingredient (excipient filter)'
             lactose_done = True
+    missing = [c for c in V32_CASES if c not in v32_done]
+    if missing:
+        print("v3.2 cases without a label in these downloads:", missing)
     # labels present in more than one update / with more than one version
     multi = [s for s in sorted(index) if len(index[s]) > 1 and s not in chosen]
     for s in multi[:multi_version]:

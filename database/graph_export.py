@@ -3,7 +3,7 @@
 # @file: graph_export.py                                                      #
 # @description: Export Neo4j knowledge graph relationships to CSV files       #
 # @date: December 2026                                                        #
-# @version: 2.0                                                               #
+# @version: 2.2                                                               #
 #                                                                             #
 # Exports from the Neo4j knowledge graph:                                     #
 #   - indicated.csv        : Drug -[has_indication]-> Disease                 #
@@ -17,7 +17,13 @@
 import csv
 import logging
 import os
+from pathlib import Path
 from neo4j import GraphDatabase
+
+try:
+    from database.ontology_labels import load_labels    # inside Airflow
+except ImportError:
+    from ontology_labels import load_labels             # standalone run
 
 try:
     from database.knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,   # inside Airflow
@@ -26,6 +32,8 @@ except ImportError:
     from knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,            # standalone run
                                  REL_INDICATION, REL_CONTRAINDICATION)
 
+ONTOLOGY_SOURCES = Path(__file__).resolve().parents[1] / "NER/ontologies/data/sources"
+DRUGBANK_VOCABULARY = Path(__file__).resolve().parents[1] / "NER/data/drugbank_vocabulary.csv"
 
 # ---------------------------------------------------------------------------- #
 # Queries
@@ -89,7 +97,7 @@ RETURN x.id AS code, properties(x) AS props, [] AS years
 def _write_attributes(path: str, rows: list, drug_columns: bool = True):
     """One row per node: code, then every node property as a column (lists joined
     with '|'), then the linked approval year(s) if any. Header included."""
-    import csv
+
     keys = sorted({k for r in rows for k in (r['props'] or {}) if k != 'id'})
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f, lineterminator='\n')
@@ -102,6 +110,58 @@ def _write_attributes(path: str, rows: list, drug_columns: bool = True):
             routes = '|'.join(sorted(str(v) for v in r.get('routes') or [] if v))
             w.writerow([r['code']] + cells + ([years, routes] if drug_columns else []))
     return len(rows)
+
+def _relabel_diseases(path):
+    """v3.2 (10 Dec 2026): name = ontology label from the pinned NER files; the label text that
+    was matched is kept in matched_text; no drug-only columns."""
+    owl = [_one(p) for p in ("*_doid.owl", "*_hp.owl", "*_ORDO_en_*.owl")]
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    lab = load_labels([r["code"] for r in rows], owl)
+    missing = [r["code"] for r in rows if r["code"] not in lab]
+    if missing:
+        raise RuntimeError(f"{len(missing)} diseases without an ontology label: {missing[:10]}")
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["code", "name", "matched_text"])
+        for r in rows:
+            w.writerow([r["code"], lab[r["code"]], r["name"]])
+    print(f"diseases.csv: {len(rows)} names from the ontologies, "
+          f"{sum(lab[r['code']] != r['name'] for r in rows)} differ from the matched text")
+    
+def _one(pattern):
+    found = sorted(ONTOLOGY_SOURCES.glob(pattern))
+    if len(found) != 1:
+        raise RuntimeError(f"expected one {pattern} in {ONTOLOGY_SOURCES}, found {found}")
+    return str(found[0])
+
+
+def _relabel_drugs(path):
+    """v3.2 (10 Dec 2026): name = DrugBank common name (pinned vocabulary used by NER) or, for
+    ChEBI drugs, the ChEBI label; the name from the source label is kept as label_name.
+    organization and effectiveTime are dropped: they described one arbitrary label, and the
+    provenance files list every label. approval_year, approved_before_1982, routes are kept."""
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    names = {}
+    with open(DRUGBANK_VOCABULARY, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            names[r["DrugBank ID"]] = r["Common name"]
+    chebi = [r["code"] for r in rows if r["code"].startswith("CHEBI:")]
+    if chebi:
+        names.update(load_labels(chebi, [_one("*_chebi_lite.owl")]))
+    missing = [r["code"] for r in rows if not names.get(r["code"])]
+    if missing:
+        raise RuntimeError(f"{len(missing)} drugs without a DrugBank or ChEBI name: {missing[:10]}")
+    cols = ["code", "name", "label_name", "approval_year", "approved_before_1982", "routes"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(cols)
+        for r in rows:
+            w.writerow([r["code"], names[r["code"]], r.get("name", ""), r.get("approval_year", ""),
+                        r.get("approved_before_1982", ""), r.get("routes", "")])
+    print(f"drugs.csv: {len(rows)} names from DrugBank 5.1.13 / ChEBI ({len(chebi)} ChEBI); "
+          f"columns {', '.join(cols)}")
 
 
 # ---------------------------------------------------------------------------- #
@@ -186,14 +246,17 @@ def export_graph_to_csv(uri: str,
                 kept.append(r)
             n = _write_attributes(os.path.join(output_dir, 'drugs.csv'), kept)
             print(f"drugs.csv: {n} rows (of {len(drug_ids)} codes in the exports)")
+            _relabel_drugs(os.path.join(output_dir, 'drugs.csv'))
             rows = session.run(QUERY_DISEASE_ATTRIBUTES, ids=sorted(disease_ids)).data()
             n = _write_attributes(os.path.join(output_dir, 'diseases.csv'), rows, drug_columns=False)
             print(f"diseases.csv: {n} rows (of {len(disease_ids)} codes in the exports)")
+            _relabel_diseases(os.path.join(output_dir, 'diseases.csv'))
 
     finally:
         driver.close()
 
     return results
+
 
 
 # ---------------------------------------------------------------------------- #

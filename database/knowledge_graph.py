@@ -46,7 +46,6 @@ EXCLUDED_DISEASE_IDS = {
     "Orphanet_461326",    # matched "prism"
     "Orphanet_471344",    # matched "delta"
     "Orphanet_210272",    # matched "mdd" (= major depressive disorder in labels)
-    "Orphanet_118032",    # matched "pox"
     "DOID:0060145",       # matched "analgesia" (the drug's effect, not a disease)
 }
 # v3.2 (2026-12-06): found when building the PharmaLinkDB v3 similarities.

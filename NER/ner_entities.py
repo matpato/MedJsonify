@@ -554,6 +554,54 @@ def process_disease_data(drug_data: Dict,
 
             section_data[list_key] = entities
 
+            rank = {'do': 0, 'ordo': 1, 'hp': 2}
+            candidates = []      # from all three ontologies
+            for onto, prefix, uri_sep, list_key, id_key in disease_ontologies:
+                matches = get_onto_id(text, onto=onto, data_dir=data_dir,
+                                    scripts_dir=scripts_dir, all_matches=True) or []
+                print(f"Raw {prefix} entities for '{section}': {matches}")
+                for match in matches:
+                    if not isinstance(match, list) or len(match) < 4 or not match[3]:
+                        continue
+                    mention, uri = match[2], match[3]
+                    if uri_sep not in uri:
+                        continue
+                    number = uri.split(uri_sep)[-1]
+                    if onto == 'hp' and hpo_allowed is not None and number not in hpo_allowed:
+                        continue
+                    try:
+                        span = (int(match[0]), int(match[1]))
+                    except (ValueError, TypeError):
+                        span = None
+                    candidates.append((span, mention, uri, number, onto, prefix, list_key, id_key))
+
+            # v3.3: longest match first across all ontologies; same length -> DO, ORDO, HPO
+            candidates.sort(key=lambda c: (c[0] is None,
+                                        -(c[0][1] - c[0][0]) if c[0] else -len(c[1]),
+                                        rank[c[4]],
+                                        c[0][0] if c[0] else 0))
+
+            for _, _, _, list_key, _ in disease_ontologies:
+                section_data[list_key] = []
+            seen_ids = {list_key: set() for _, _, _, list_key, _ in disease_ontologies}
+            for span, mention, uri, number, onto, prefix, list_key, id_key in candidates:
+                if span is not None and any(span[0] < e and s < span[1] for s, e in taken_spans):
+                    continue
+                if span is None and mention.lower() in taken_texts:
+                    continue
+                if number in seen_ids[list_key]:
+                    continue
+                seen_ids[list_key].add(number)
+                if span is not None:
+                    taken_spans.append(span)
+                taken_texts.add(mention.lower())
+                if onto == 'do':
+                    uri = f"http://purl.obolibrary.org/obo/DOID_{number}"
+                entity = {'text': f"{mention} ({prefix}:{number})", id_key: uri}
+                if onto == 'ordo':
+                    entity['disease'] = mention
+                section_data[list_key].append(entity)
+
         drug_data[section] = section_data
         print(f"Updated section '{section}' with "
               + ", ".join(f"{len(section_data[k])} {p}" for _, p, _, k, _ in disease_ontologies)
