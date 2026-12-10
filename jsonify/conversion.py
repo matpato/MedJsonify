@@ -72,14 +72,23 @@ SPL_FIELDS = {
     'marketing_start': './/subjectOf/marketingAct/effectiveTime/low/@value',
 }
 
-# LOINC section codes of the SPL sections to extract. Do not change:
-#   34067-9 Indications and Usage        34070-3 Contraindications
-#   43685-7 Warnings and Precautions     34084-4 Adverse Reactions
+# LOINC section codes of the SPL sections to extract.
+#   v3:   34067-9 Indications and Usage        34070-3 Contraindications
+#         43685-7 Warnings and Precautions     34084-4 Adverse Reactions
+#   v3.3 (precaution relation, not yet used by NER): older-format labels have
+#         34071-1 Warnings and 42232-9 Precautions instead of 43685-7;
+#         34066-1 Boxed Warning; 43684-0 Use in Specific Populations.
+# Each section's text includes its subsections, in document order.
 SPL_SECTIONS = {
     'indications': '34067-9',
     'contraindications': '34070-3',
     'warningsAndPrecautions': '43685-7',
     'adverseReactions': '34084-4',
+    # v3.3
+    'warnings': '34071-1',
+    'precautions': '42232-9',
+    'boxedWarning': '34066-1',
+    'specificPopulations': '43684-0',
 }
 
 SPL_PAIRS = {

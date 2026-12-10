@@ -1,0 +1,100 @@
+{
+  "full_metrics_file": "ner_metrics_20261210_121710.json",
+  "summary": {
+    "total_files_processed": 489,
+    "total_files_failed": 0,
+    "total_ontologies": 4,
+    "total_entities": 1704,
+    "distinct_drugs": 48,
+    "distinct_diseases": 222,
+    "drug_disease_indications": 496,
+    "drug_disease_contraindications": 85,
+    "total_processing_time": 1391.967,
+    "wall_clock_seconds": 359.282
+  },
+  "ontology_versions": {
+    "chebi": {
+      "file": "chebi.owl",
+      "version_iri": "http://purl.obolibrary.org/obo/chebi/253/chebi_lite.owl",
+      "version_info": "253",
+      "data_version": "",
+      "sha256": "c31994df8b50d1013b7b09a485d10e26597919e80d81eb9d4ace55a1fd017d37",
+      "processed_utc": "2026-12-03T12:10:10Z"
+    },
+    "doid": {
+      "file": "doid.owl",
+      "version_iri": "http://purl.obolibrary.org/obo/doid/releases/2026-06-30/doid.owl",
+      "version_info": "2026-06-30",
+      "data_version": "",
+      "sha256": "2c25743800b059326b4c318e83a52803b58fdf8720746921cc292afdac0f7e4e",
+      "processed_utc": "2026-12-03T12:08:14Z"
+    },
+    "hpo": {
+      "file": "hpo.owl",
+      "version_iri": "http://purl.obolibrary.org/obo/hp/releases/2026-06-23/hp.owl",
+      "version_info": "",
+      "data_version": "",
+      "sha256": "01851cf5121af28b2fd1d252d98977a565abf5c1fbc7901d10c8580d5996dfb4",
+      "processed_utc": "2026-12-03T12:10:28Z"
+    },
+    "ordo": {
+      "file": "ordo.owl",
+      "version_iri": "https://www.orphadata.com/data/ontologies/ordo/last_version/ORDO_en_4.9.owl",
+      "version_info": "4.9",
+      "data_version": "",
+      "sha256": "997ac4cf1576d7de182e26010ca9655cb1d365c138e73a145644cb1782de42d2",
+      "processed_utc": "2026-12-03T12:05:25Z"
+    }
+  },
+  "files_processed_per_source": {
+    "csv_files": 64,
+    "txt_files": 375,
+    "xml_files": 50
+  },
+  "failed_count": 0,
+  "failed_by_reason": {},
+  "failed_files": [],
+  "slowest_files_s": [
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/15755a35-e29a-47c1-89ab-e6645bb3ade9.json",
+      "seconds": 106.5
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/0e0ae327-f90c-4f06-a71a-87891385c733.json",
+      "seconds": 100.2
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/3403f8c6-f561-fe54-e063-6294a90a972b.json",
+      "seconds": 91.9
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/35cf03f4-200d-5643-e063-6394a90a9e02.json",
+      "seconds": 63.5
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/3400bd5d-e9f6-a2aa-e063-6294a90a28c0.json",
+      "seconds": 55.9
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/33fda18e-f633-343b-e063-6394a90a5751.json",
+      "seconds": 53.9
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/6ffd46f8-875a-476a-9013-558784debfbe.json",
+      "seconds": 51.0
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/36218d0a-50c8-3843-e063-6394a90aa28e.json",
+      "seconds": 50.7
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/3493e7f3-c477-ba3e-e063-6394a90a1c31.json",
+      "seconds": 46.7
+    },
+    {
+      "file": "/opt/airflow/dags/NER/data/preprocessing/xml_files/08973b30-8576-4d31-aeef-934b72124e1f.json",
+      "seconds": 46.6
+    }
+  ],
+  "note": "Totals of ONE run. After a redo run, the paper numbers come from the validate step (whole entities folder)."
+}

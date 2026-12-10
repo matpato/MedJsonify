@@ -1,0 +1,4280 @@
+{
+  "summary": {
+    "total_files_processed": 489,
+    "total_files_failed": 0,
+    "total_ontologies": 4,
+    "total_entities": 1704,
+    "distinct_drugs": 48,
+    "distinct_diseases": 222,
+    "drug_disease_indications": 496,
+    "drug_disease_contraindications": 85,
+    "total_processing_time": 1391.967,
+    "wall_clock_seconds": 359.282
+  },
+  "details": {
+    "ontology_versions": {
+      "chebi": {
+        "file": "chebi.owl",
+        "version_iri": "http://purl.obolibrary.org/obo/chebi/253/chebi_lite.owl",
+        "version_info": "253",
+        "data_version": "",
+        "sha256": "c31994df8b50d1013b7b09a485d10e26597919e80d81eb9d4ace55a1fd017d37",
+        "processed_utc": "2026-12-03T12:10:10Z"
+      },
+      "doid": {
+        "file": "doid.owl",
+        "version_iri": "http://purl.obolibrary.org/obo/doid/releases/2026-06-30/doid.owl",
+        "version_info": "2026-06-30",
+        "data_version": "",
+        "sha256": "2c25743800b059326b4c318e83a52803b58fdf8720746921cc292afdac0f7e4e",
+        "processed_utc": "2026-12-03T12:08:14Z"
+      },
+      "hpo": {
+        "file": "hpo.owl",
+        "version_iri": "http://purl.obolibrary.org/obo/hp/releases/2026-06-23/hp.owl",
+        "version_info": "",
+        "data_version": "",
+        "sha256": "01851cf5121af28b2fd1d252d98977a565abf5c1fbc7901d10c8580d5996dfb4",
+        "processed_utc": "2026-12-03T12:10:28Z"
+      },
+      "ordo": {
+        "file": "ordo.owl",
+        "version_iri": "https://www.orphadata.com/data/ontologies/ordo/last_version/ORDO_en_4.9.owl",
+        "version_info": "4.9",
+        "data_version": "",
+        "sha256": "997ac4cf1576d7de182e26010ca9655cb1d365c138e73a145644cb1782de42d2",
+        "processed_utc": "2026-12-03T12:05:25Z"
+      }
+    },
+    "ontology_downloads": {},
+    "file_processing": {
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_12.json": {
+        "duration_seconds": 0.158,
+        "timestamp": 1796904672.1788833,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_11.json": {
+        "duration_seconds": 0.174,
+        "timestamp": 1796904672.1945317,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_1.json": {
+        "duration_seconds": 0.231,
+        "timestamp": 1796904672.2496512,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_10.json": {
+        "duration_seconds": 0.269,
+        "timestamp": 1796904672.287439,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_13.json": {
+        "duration_seconds": 0.193,
+        "timestamp": 1796904672.3720298,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_14.json": {
+        "duration_seconds": 0.182,
+        "timestamp": 1796904672.3767376,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_15.json": {
+        "duration_seconds": 0.127,
+        "timestamp": 1796904672.3769429,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_16.json": {
+        "duration_seconds": 0.095,
+        "timestamp": 1796904672.3822026,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_17.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.38555,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_18.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.3884246,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_19.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904672.3928952,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_2.json": {
+        "duration_seconds": 0.019,
+        "timestamp": 1796904672.4008665,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_20.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.4026577,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_21.json": {
+        "duration_seconds": 0.064,
+        "timestamp": 1796904672.4527612,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_22.json": {
+        "duration_seconds": 0.08,
+        "timestamp": 1796904672.4733381,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_23.json": {
+        "duration_seconds": 0.102,
+        "timestamp": 1796904672.5032597,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_24.json": {
+        "duration_seconds": 0.14,
+        "timestamp": 1796904672.54227,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_27.json": {
+        "duration_seconds": 0.051,
+        "timestamp": 1796904672.55492,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_25.json": {
+        "duration_seconds": 0.105,
+        "timestamp": 1796904672.5581028,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_26.json": {
+        "duration_seconds": 0.088,
+        "timestamp": 1796904672.5614247,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_28.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904672.564858,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_3.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.5690367,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_29.json": {
+        "duration_seconds": 0.032,
+        "timestamp": 1796904672.5870647,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_30.json": {
+        "duration_seconds": 0.033,
+        "timestamp": 1796904672.5949292,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_31.json": {
+        "duration_seconds": 0.041,
+        "timestamp": 1796904672.6063795,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_32.json": {
+        "duration_seconds": 0.054,
+        "timestamp": 1796904672.6226335,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_33.json": {
+        "duration_seconds": 0.041,
+        "timestamp": 1796904672.6281528,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_34.json": {
+        "duration_seconds": 0.038,
+        "timestamp": 1796904672.6333036,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_35.json": {
+        "duration_seconds": 0.036,
+        "timestamp": 1796904672.645994,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_36.json": {
+        "duration_seconds": 0.035,
+        "timestamp": 1796904672.657599,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_37.json": {
+        "duration_seconds": 0.036,
+        "timestamp": 1796904672.66476,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_38.json": {
+        "duration_seconds": 0.038,
+        "timestamp": 1796904672.6713452,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_39.json": {
+        "duration_seconds": 0.029,
+        "timestamp": 1796904672.674843,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_4.json": {
+        "duration_seconds": 0.021,
+        "timestamp": 1796904672.6793938,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_40.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.6821847,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_41.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.6846113,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_42.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904672.6886055,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_43.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.6917448,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_44.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.6932976,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_45.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.697662,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_46.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.7000399,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_47.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.7021115,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_48.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.7030964,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_49.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.7066572,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_5.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.7124493,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_50.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.7141201,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_51.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.7153533,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_52.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.7170808,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_53.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904672.7200139,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_54.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.7223604,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_55.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.7255754,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_56.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.7289739,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_57.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.7310257,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_58.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.7337503,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_59.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.7362995,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_6.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.7387087,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_60.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.740312,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_61.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.746854,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_62.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904672.7526474,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_63.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.755584,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_64.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.757551,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_7.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904672.7618177,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_8.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.7640185,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/csv_files/record_9.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.7684503,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_1.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904672.773792,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_10.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904672.777353,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_100.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904672.7886648,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_101.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904672.7922437,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_102.json": {
+        "duration_seconds": 0.022,
+        "timestamp": 1796904672.7960753,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_103.json": {
+        "duration_seconds": 0.022,
+        "timestamp": 1796904672.7989366,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_104.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.8004248,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_105.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.8031714,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_106.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.806478,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_107.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904672.8130968,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_108.json": {
+        "duration_seconds": 0.019,
+        "timestamp": 1796904672.8200016,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_109.json": {
+        "duration_seconds": 0.03,
+        "timestamp": 1796904672.8327546,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_11.json": {
+        "duration_seconds": 0.031,
+        "timestamp": 1796904672.8370945,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_110.json": {
+        "duration_seconds": 0.046,
+        "timestamp": 1796904672.8591485,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_111.json": {
+        "duration_seconds": 0.045,
+        "timestamp": 1796904672.865411,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_112.json": {
+        "duration_seconds": 0.038,
+        "timestamp": 1796904672.870761,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_113.json": {
+        "duration_seconds": 0.038,
+        "timestamp": 1796904672.8752906,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_114.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.8785763,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_115.json": {
+        "duration_seconds": 0.029,
+        "timestamp": 1796904672.8941648,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_116.json": {
+        "duration_seconds": 0.027,
+        "timestamp": 1796904672.8982782,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_117.json": {
+        "duration_seconds": 0.03,
+        "timestamp": 1796904672.9054964,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_118.json": {
+        "duration_seconds": 0.029,
+        "timestamp": 1796904672.9079006,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_119.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.91158,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_12.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.9152403,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_120.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.9188066,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_121.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904672.9216402,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_122.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904672.9258354,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_123.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.9279616,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_124.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.9299138,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_125.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.9329338,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_126.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.937543,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_127.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904672.944063,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_128.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.9468281,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_129.json": {
+        "duration_seconds": 0.019,
+        "timestamp": 1796904672.9526603,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_13.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904672.9545383,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_130.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904672.9561496,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_131.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904672.95954,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_132.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904672.9629896,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_133.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9636517,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_134.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9650059,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_135.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9690664,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_136.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904672.9703803,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_137.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9725373,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_138.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9739022,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_139.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9767842,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_14.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9786346,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_140.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9801922,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_141.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9819124,
+        "drug_drugbank": 3,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 3
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_142.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9845235,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_143.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9863913,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_144.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9886897,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_145.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904672.9914742,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_147.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904672.9931898,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_146.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904672.9954522,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_148.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904672.9968517,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_149.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904672.9984627,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_15.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.0010865,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_150.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.0050547,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_151.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.006499,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_152.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.0093818,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_153.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.0115027,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_154.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.0147884,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_155.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.018181,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_156.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.021182,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_157.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.0255637,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_158.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.0273385,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_159.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.0289176,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_160.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.0346143,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_161.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.0349483,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_16.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.0351489,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_162.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.0385704,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_163.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.0406938,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_164.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.0434892,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_165.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.0444748,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_166.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.0467072,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_167.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.0482674,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_168.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.050236,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_169.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.0533178,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_17.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.0559804,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_170.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.0599506,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_171.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.0619893,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_172.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.0681906,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_173.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.0715213,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_174.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.0760832,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_175.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.0786846,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_176.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.0806134,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_177.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.0875726,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_178.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.0910347,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_179.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.0942914,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_18.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.0962894,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_180.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.09819,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_181.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.1046596,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_182.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.1062038,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_183.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.1107616,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_184.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.113447,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_186.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.1156769,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_185.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.1202044,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_187.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.121873,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_188.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.125474,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_189.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.128453,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_19.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.1309931,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_190.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.1357841,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_191.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.137736,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_192.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.1408994,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_193.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.1493783,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_194.json": {
+        "duration_seconds": 0.033,
+        "timestamp": 1796904673.168443,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_195.json": {
+        "duration_seconds": 0.036,
+        "timestamp": 1796904673.173784,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_196.json": {
+        "duration_seconds": 0.037,
+        "timestamp": 1796904673.1775672,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_197.json": {
+        "duration_seconds": 0.032,
+        "timestamp": 1796904673.1813762,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_198.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.183388,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_199.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.1855958,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_2.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.1880298,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_20.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.190119,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_200.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.1939814,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_201.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.1963348,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_202.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.1980135,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_203.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.2012436,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_204.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2027175,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_205.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2050931,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_206.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.207285,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_207.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.210475,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_208.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.212839,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_209.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.2149186,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_21.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2163672,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_210.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2184772,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_211.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2202017,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_212.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2228715,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_213.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.225289,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_214.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2275977,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_215.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2289417,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_216.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2317293,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_217.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2332034,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_218.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2351804,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_219.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.237906,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_22.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.2435076,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_220.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.2450907,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_221.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.2472842,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_222.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.2526946,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_223.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.254847,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_224.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.2566564,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_225.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.2598085,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_226.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2611625,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_227.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2626204,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_228.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2640326,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_229.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2666588,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_23.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2678702,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_230.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2697759,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_231.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2717047,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_232.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.2735717,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_233.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.2764852,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_234.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.279339,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_236.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.280474,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_235.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.282332,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_237.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.2840748,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_238.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.2853587,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_24.json": {
+        "duration_seconds": 0.042,
+        "timestamp": 1796904673.3247175,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_239.json": {
+        "duration_seconds": 0.047,
+        "timestamp": 1796904673.3275573,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_241.json": {
+        "duration_seconds": 0.062,
+        "timestamp": 1796904673.3470933,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_240.json": {
+        "duration_seconds": 0.066,
+        "timestamp": 1796904673.349969,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_243.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904673.3533647,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_242.json": {
+        "duration_seconds": 0.032,
+        "timestamp": 1796904673.3570893,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_244.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.3604078,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_245.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.362932,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_246.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.3669906,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_247.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.3704033,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_248.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.3720253,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_249.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.3783202,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_25.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.3799405,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_250.json": {
+        "duration_seconds": 0.021,
+        "timestamp": 1796904673.3918107,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_251.json": {
+        "duration_seconds": 0.023,
+        "timestamp": 1796904673.3946862,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_252.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.3969197,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_253.json": {
+        "duration_seconds": 0.019,
+        "timestamp": 1796904673.3994277,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_254.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.4017987,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_255.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.405458,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_256.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.410615,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_257.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.4132075,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_258.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.4195082,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_259.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904673.4291387,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_26.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904673.4359045,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_260.json": {
+        "duration_seconds": 0.027,
+        "timestamp": 1796904673.4399693,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_261.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904673.4432473,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_262.json": {
+        "duration_seconds": 0.061,
+        "timestamp": 1796904673.4901168,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_263.json": {
+        "duration_seconds": 0.058,
+        "timestamp": 1796904673.4943469,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_264.json": {
+        "duration_seconds": 0.072,
+        "timestamp": 1796904673.5120628,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_265.json": {
+        "duration_seconds": 0.07,
+        "timestamp": 1796904673.513112,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_266.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904673.5147727,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_267.json": {
+        "duration_seconds": 0.022,
+        "timestamp": 1796904673.5164735,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_268.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.518322,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_269.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.519497,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_27.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.5218124,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_270.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.5245583,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_271.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.5268655,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_272.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.5283995,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_273.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.530243,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_274.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.5317767,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_275.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.5355606,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_276.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.5385654,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_277.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.5427191,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_278.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.5443194,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_279.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.54753,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_28.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.5493968,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_280.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.5513468,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_281.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.5532012,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_282.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.5553467,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_283.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.5602546,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_284.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.5634491,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_285.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.5681455,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_286.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.5699196,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_287.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.5729384,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_288.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.5799923,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_289.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.5825725,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_29.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904673.5954707,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_290.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904673.5977309,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_291.json": {
+        "duration_seconds": 0.023,
+        "timestamp": 1796904673.6028616,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_292.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904673.606273,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_293.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.6100583,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_294.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.6137698,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_295.json": {
+        "duration_seconds": 0.019,
+        "timestamp": 1796904673.6223512,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_296.json": {
+        "duration_seconds": 0.021,
+        "timestamp": 1796904673.6275318,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_297.json": {
+        "duration_seconds": 0.02,
+        "timestamp": 1796904673.6301801,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_298.json": {
+        "duration_seconds": 0.022,
+        "timestamp": 1796904673.6363418,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_299.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.6403182,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_3.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.6460285,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_30.json": {
+        "duration_seconds": 0.023,
+        "timestamp": 1796904673.6531663,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_300.json": {
+        "duration_seconds": 0.027,
+        "timestamp": 1796904673.6635654,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_301.json": {
+        "duration_seconds": 0.032,
+        "timestamp": 1796904673.6721058,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_302.json": {
+        "duration_seconds": 0.029,
+        "timestamp": 1796904673.6749666,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_303.json": {
+        "duration_seconds": 0.025,
+        "timestamp": 1796904673.6785855,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_304.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.681103,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_305.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.6829588,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_306.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.6866853,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_307.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.6892586,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_308.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.693773,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_309.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.695591,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_31.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.6991804,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_310.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.7028003,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_312.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7047265,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_311.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.7066007,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_313.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.7104251,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_314.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.711436,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_315.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.71333,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_316.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7148964,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_317.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.717825,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_318.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.7210872,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_319.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.7232401,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_32.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.7273126,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_320.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.729931,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_321.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.7335112,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_322.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.7352211,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_323.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.7369487,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_325.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.7395282,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_324.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.7405567,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_326.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.7423053,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_327.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.74472,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_328.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7471511,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_329.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7487729,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_33.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7505145,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_330.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7540276,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_331.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7562892,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_332.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.7600183,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_333.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.7617867,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_334.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.76318,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_335.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7643728,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_336.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7681768,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_337.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.771249,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_338.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.7736876,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_339.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.7798443,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_34.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.7823918,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_340.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.785067,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_341.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.7870018,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_342.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7884116,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_343.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.7908406,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_344.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7944324,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_345.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7958658,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_346.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.798515,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_347.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.7995133,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_348.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.8021765,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_349.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.807043,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_35.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.8100266,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_350.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.8127024,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_351.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.8153887,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_352.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.8183758,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_353.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.8214667,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_354.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.8259177,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_356.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.82898,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_355.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.8315659,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_357.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.8335974,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_358.json": {
+        "duration_seconds": 0.022,
+        "timestamp": 1796904673.848067,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_359.json": {
+        "duration_seconds": 0.024,
+        "timestamp": 1796904673.8535128,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_36.json": {
+        "duration_seconds": 0.028,
+        "timestamp": 1796904673.85998,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_360.json": {
+        "duration_seconds": 0.028,
+        "timestamp": 1796904673.8618631,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_361.json": {
+        "duration_seconds": 0.018,
+        "timestamp": 1796904673.8665195,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_362.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.8722916,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_363.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.8746877,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_364.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.8780656,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_365.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.88113,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_366.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.8824842,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_367.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904673.8858151,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_368.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.8918884,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_369.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.893529,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_37.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.896727,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_370.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.899678,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_371.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.9023802,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_372.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.9074872,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_373.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.9114525,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_374.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.9142752,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_375.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.9192533,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_38.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.9241781,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_39.json": {
+        "duration_seconds": 0.017,
+        "timestamp": 1796904673.9288964,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_4.json": {
+        "duration_seconds": 0.016,
+        "timestamp": 1796904673.930652,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_40.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.9331517,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_41.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.9362795,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_42.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.9383204,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_43.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.940434,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_45.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.9436471,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_44.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904673.9451842,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_46.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.9467006,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_48.json": {
+        "duration_seconds": 0.005,
+        "timestamp": 1796904673.948667,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_47.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904673.9503758,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_49.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.9527125,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_5.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.955936,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_50.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.9616184,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_51.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904673.9647148,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_52.json": {
+        "duration_seconds": 0.015,
+        "timestamp": 1796904673.9679742,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_53.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904673.9690275,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_54.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.9711628,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_55.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.9737096,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_56.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.975343,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_57.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.977866,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_58.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.980498,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_59.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.9819958,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_6.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.9836323,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_60.json": {
+        "duration_seconds": 0.007,
+        "timestamp": 1796904673.9848945,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_61.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.9865022,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_62.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904673.987891,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_63.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.9913673,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_64.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.99327,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_65.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.994613,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_66.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904673.9967074,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_67.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904673.9990635,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_68.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.002924,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_69.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904674.0057914,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_7.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904674.0104313,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_70.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.0123634,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_71.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904674.0137763,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_72.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.015452,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_73.json": {
+        "duration_seconds": 0.006,
+        "timestamp": 1796904674.016803,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_74.json": {
+        "duration_seconds": 0.008,
+        "timestamp": 1796904674.0200233,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_75.json": {
+        "duration_seconds": 0.009,
+        "timestamp": 1796904674.0224562,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_76.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904674.026696,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_77.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.0284514,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_78.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.030219,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_79.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.0323489,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_8.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.036458,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_80.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904674.0399628,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_81.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.0436614,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_82.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.045866,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_83.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.0496078,
+        "drug_drugbank": 2,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_84.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.052408,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_85.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.053744,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_86.json": {
+        "duration_seconds": 0.01,
+        "timestamp": 1796904674.05563,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_87.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.0619292,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_88.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.0639846,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_89.json": {
+        "duration_seconds": 0.011,
+        "timestamp": 1796904674.0653915,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_9.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.0680602,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_90.json": {
+        "duration_seconds": 0.014,
+        "timestamp": 1796904674.075543,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_92.json": {
+        "duration_seconds": 0.032,
+        "timestamp": 1796904674.0979028,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_91.json": {
+        "duration_seconds": 0.036,
+        "timestamp": 1796904674.1004848,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_93.json": {
+        "duration_seconds": 0.034,
+        "timestamp": 1796904674.102451,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_94.json": {
+        "duration_seconds": 0.031,
+        "timestamp": 1796904674.106182,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_95.json": {
+        "duration_seconds": 0.012,
+        "timestamp": 1796904674.1097536,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_96.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.1132267,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_97.json": {
+        "duration_seconds": 0.013,
+        "timestamp": 1796904674.1156325,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_98.json": {
+        "duration_seconds": 0.04,
+        "timestamp": 1796904674.146785,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/txt_files/record_99.json": {
+        "duration_seconds": 0.063,
+        "timestamp": 1796904674.1732676,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0096d810-634e-4387-987b-489c513016a4.json": {
+        "duration_seconds": 7.978,
+        "timestamp": 1796904682.0916488,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 1,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 3,
+        "entities_found": 9
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/064226ff-4bbc-45c3-93e0-2266ddffc2b0.json": {
+        "duration_seconds": 10.557,
+        "timestamp": 1796904684.7305381,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 0,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 6
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0228cbbe-e9b1-47bc-9d2a-0cc3d424f17a.json": {
+        "duration_seconds": 12.233,
+        "timestamp": 1796904686.3492718,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0de300a2-2952-29fb-80ad-7b2cab86e101.json": {
+        "duration_seconds": 7.721,
+        "timestamp": 1796904694.0714893,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 3,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 7
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/034bf68c-288b-4943-8ce7-045afa12b4ec.json": {
+        "duration_seconds": 21.375,
+        "timestamp": 1796904695.521519,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 5,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 7,
+        "contraindications.orphanet_entities": 2,
+        "contraindications.hpo_entities": 2,
+        "entities_found": 20
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0ff12fe1-0ad7-4ae0-83bf-30f11e3adb33.json": {
+        "duration_seconds": 4.598,
+        "timestamp": 1796904700.120168,
+        "drug_drugbank": 0,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 0,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 2
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/08973b30-8576-4d31-aeef-934b72124e1f.json": {
+        "duration_seconds": 46.617,
+        "timestamp": 1796904728.7089157,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 59,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 67
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0d7e8e04-9149-4436-bad1-b700e253b7ab.json": {
+        "duration_seconds": 45.126,
+        "timestamp": 1796904729.8569298,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 58,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 66
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/326b49e1-0d4b-7ad2-e063-6394a90a37ac.json": {
+        "duration_seconds": 36.02,
+        "timestamp": 1796904765.877891,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 15,
+        "indications.orphanet_entities": 5,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 23
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/1bdf5013-5444-400b-bb5d-e6c16881e28d.json": {
+        "duration_seconds": 38.712,
+        "timestamp": 1796904767.4222202,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 14,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 21
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/33ffdbeb-b85a-25c9-e063-6394a90a05a3.json": {
+        "duration_seconds": 4.087,
+        "timestamp": 1796904771.5099533,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 0,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 4,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 5
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34008387-2a5c-a02a-e063-6394a90a4c40.json": {
+        "duration_seconds": 2.309,
+        "timestamp": 1796904773.8189275,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 0,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 0,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 1
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/0e0ae327-f90c-4f06-a71a-87891385c733.json": {
+        "duration_seconds": 100.151,
+        "timestamp": 1796904794.2224696,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 15,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 8,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 30
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/15755a35-e29a-47c1-89ab-e6645bb3ade9.json": {
+        "duration_seconds": 106.486,
+        "timestamp": 1796904806.6067832,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 15,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 8,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 30
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/33fda18e-f633-343b-e063-6394a90a5751.json": {
+        "duration_seconds": 53.918,
+        "timestamp": 1796904819.7966297,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 52,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 57
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3400bd5d-e9f6-a2aa-e063-6294a90a28c0.json": {
+        "duration_seconds": 55.899,
+        "timestamp": 1796904829.7184262,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 58,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 66
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3402e8cb-d2c8-1bbf-e063-6294a90abb34.json": {
+        "duration_seconds": 38.661,
+        "timestamp": 1796904832.8852892,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 44,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 0,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 49
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3417a66b-2cf1-29e4-e063-6394a90aba06.json": {
+        "duration_seconds": 2.893,
+        "timestamp": 1796904835.7781084,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 0,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 4,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 5
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34178401-0edc-512f-e063-6294a90ab88a.json": {
+        "duration_seconds": 8.807,
+        "timestamp": 1796904838.5259545,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3417b0d5-4a16-852d-e063-6294a90a0977.json": {
+        "duration_seconds": 8.989,
+        "timestamp": 1796904844.7675164,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3404c22e-7cca-91e1-e063-6294a90af292.json": {
+        "duration_seconds": 31.666,
+        "timestamp": 1796904851.4633896,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 27,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 35
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34232f88-5219-6451-e063-6294a90a4469.json": {
+        "duration_seconds": 13.296,
+        "timestamp": 1796904851.8226793,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 4,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3427254e-c0d3-8413-e063-6394a90a766e.json": {
+        "duration_seconds": 9.111,
+        "timestamp": 1796904853.8792758,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 8
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/342dd6fc-b2d4-4d8c-e063-6294a90aaf72.json": {
+        "duration_seconds": 9.058,
+        "timestamp": 1796904862.9372587,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 6,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 14
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/342c0d17-867e-d8da-e063-6394a90a3151.json": {
+        "duration_seconds": 22.838,
+        "timestamp": 1796904874.6609712,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 4,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 4,
+        "contraindications.orphanet_entities": 2,
+        "contraindications.hpo_entities": 3,
+        "entities_found": 16
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3466672c-1212-3459-e063-6294a90a1288.json": {
+        "duration_seconds": 13.234,
+        "timestamp": 1796904876.172166,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 3,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 9
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3467f4f8-72ee-4446-e063-6294a90a80c0.json": {
+        "duration_seconds": 1.892,
+        "timestamp": 1796904878.0640059,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 1,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "entities_found": 3
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/346855a0-df4e-6369-e063-6394a90a0737.json": {
+        "duration_seconds": 5.852,
+        "timestamp": 1796904883.9168415,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 1,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 5
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34679342-bf84-f9e4-e063-6294a90aae55.json": {
+        "duration_seconds": 9.907,
+        "timestamp": 1796904884.5689173,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 10
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34759de3-8b17-9ab2-e063-6394a90a6a3e.json": {
+        "duration_seconds": 10.019,
+        "timestamp": 1796904893.9356148,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 13
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34293b9b-275e-ae7a-e063-6394a90a5164.json": {
+        "duration_seconds": 46.553,
+        "timestamp": 1796904898.0169284,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 59,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 67
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3403f8c6-f561-fe54-e063-6294a90a972b.json": {
+        "duration_seconds": 91.903,
+        "timestamp": 1796904898.5109196,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 15,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 8,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 30
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/349de484-29cd-3e15-e063-6394a90a5aa5.json": {
+        "duration_seconds": 11.668,
+        "timestamp": 1796904905.603815,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 7,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/349e2ce2-f399-926c-e063-6294a90a9185.json": {
+        "duration_seconds": 10.966,
+        "timestamp": 1796904908.9833157,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 10
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/34a39d55-e94b-dd2a-e063-6394a90a9a5e.json": {
+        "duration_seconds": 17.285,
+        "timestamp": 1796904915.796228,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 4,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/35016de6-7e52-0209-e063-6394a90ade8e.json": {
+        "duration_seconds": 11.82,
+        "timestamp": 1796904917.4242356,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 0,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 6
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/35a43392-eb57-4493-be32-5c7e74b2fdd7.json": {
+        "duration_seconds": 10.749,
+        "timestamp": 1796904919.733272,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 13
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/3493e7f3-c477-ba3e-e063-6394a90a1c31.json": {
+        "duration_seconds": 46.745,
+        "timestamp": 1796904931.3142674,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 25,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 34
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/35d0a275-8726-5f57-e063-6294a90aa58b.json": {
+        "duration_seconds": 17.426,
+        "timestamp": 1796904934.8510585,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 4,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 2,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 11
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/4f89e8d5-75cf-49e3-be27-721e95d829d4.json": {
+        "duration_seconds": 28.586,
+        "timestamp": 1796904959.9004965,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 6,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 7,
+        "contraindications.doid_entities": 0,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 2,
+        "entities_found": 17
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/36218d0a-50c8-3843-e063-6394a90aa28e.json": {
+        "duration_seconds": 50.682,
+        "timestamp": 1796904970.4157689,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 42,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 2,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 51
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/35cf03f4-200d-5643-e063-6394a90a9e02.json": {
+        "duration_seconds": 63.546,
+        "timestamp": 1796904979.3433828,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 58,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 66
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/85899b95-661f-4027-9760-31a6fd175ff0.json": {
+        "duration_seconds": 11.741,
+        "timestamp": 1796904982.1576753,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 3,
+        "entities_found": 9
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/6ffd46f8-875a-476a-9013-558784debfbe.json": {
+        "duration_seconds": 50.994,
+        "timestamp": 1796904985.8455544,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 59,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 67
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/7823bcaf-46d8-4a8b-86ae-271fc60df433.json": {
+        "duration_seconds": 26.246,
+        "timestamp": 1796904986.1466932,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 3,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 5,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 4,
+        "entities_found": 15
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/8fcd9ba1-e742-4ed6-9fd0-3a790da34bf8.json": {
+        "duration_seconds": 8.487,
+        "timestamp": 1796904987.830795,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 2,
+        "indications.orphanet_entities": 0,
+        "indications.hpo_entities": 0,
+        "contraindications.doid_entities": 3,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 1,
+        "entities_found": 8
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/bce7664f-930b-455d-9ec4-80735fc698c5.json": {
+        "duration_seconds": 19.924,
+        "timestamp": 1796905002.0816653,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 3,
+        "indications.orphanet_entities": 1,
+        "indications.hpo_entities": 1,
+        "contraindications.doid_entities": 4,
+        "contraindications.orphanet_entities": 1,
+        "contraindications.hpo_entities": 3,
+        "entities_found": 14
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/c0e490fa-abbc-4c43-be4d-f1dd077eb0a1.json": {
+        "duration_seconds": 37.713,
+        "timestamp": 1796905023.55934,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 23,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 32
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/eca7e742-589a-4f41-8bec-9377c1e01ae0.json": {
+        "duration_seconds": 35.797,
+        "timestamp": 1796905023.627748,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 21,
+        "indications.orphanet_entities": 4,
+        "indications.hpo_entities": 3,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 30
+      },
+      "/opt/airflow/dags/NER/data/preprocessing/xml_files/c2b9ec45-c2e4-4b1e-897e-2ed95618d56e.json": {
+        "duration_seconds": 44.717,
+        "timestamp": 1796905030.8637607,
+        "drug_drugbank": 1,
+        "drug_chebi": 0,
+        "drug_no_id": 0,
+        "indications.doid_entities": 58,
+        "indications.orphanet_entities": 2,
+        "indications.hpo_entities": 4,
+        "contraindications.doid_entities": 1,
+        "contraindications.orphanet_entities": 0,
+        "contraindications.hpo_entities": 0,
+        "entities_found": 66
+      }
+    },
+    "failed_files": {},
+    "entity_counts": {
+      "drug_drugbank": 564,
+      "drug_chebi": 0,
+      "drug_no_id": 0,
+      "entities_found": 1704,
+      "indications.doid_entities": 812,
+      "indications.orphanet_entities": 63,
+      "indications.hpo_entities": 113,
+      "contraindications.doid_entities": 106,
+      "contraindications.orphanet_entities": 14,
+      "contraindications.hpo_entities": 32
+    },
+    "processing_times": {},
+    "drugbank": {
+      "file": "drugbank_vocabulary.csv",
+      "drug_names": 49518
+    }
+  }
+}

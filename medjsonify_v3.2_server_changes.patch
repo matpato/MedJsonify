@@ -1,0 +1,269 @@
+diff --git a/NER/ner_entities.py b/NER/ner_entities.py
+index b17f7a5dd8..d0b8673db3 100644
+--- a/NER/ner_entities.py
++++ b/NER/ner_entities.py
+@@ -554,6 +554,54 @@ def process_disease_data(drug_data: Dict,
+ 
+             section_data[list_key] = entities
+ 
++            rank = {'do': 0, 'ordo': 1, 'hp': 2}
++            candidates = []      # from all three ontologies
++            for onto, prefix, uri_sep, list_key, id_key in disease_ontologies:
++                matches = get_onto_id(text, onto=onto, data_dir=data_dir,
++                                    scripts_dir=scripts_dir, all_matches=True) or []
++                print(f"Raw {prefix} entities for '{section}': {matches}")
++                for match in matches:
++                    if not isinstance(match, list) or len(match) < 4 or not match[3]:
++                        continue
++                    mention, uri = match[2], match[3]
++                    if uri_sep not in uri:
++                        continue
++                    number = uri.split(uri_sep)[-1]
++                    if onto == 'hp' and hpo_allowed is not None and number not in hpo_allowed:
++                        continue
++                    try:
++                        span = (int(match[0]), int(match[1]))
++                    except (ValueError, TypeError):
++                        span = None
++                    candidates.append((span, mention, uri, number, onto, prefix, list_key, id_key))
++
++            # v3.3: longest match first across all ontologies; same length -> DO, ORDO, HPO
++            candidates.sort(key=lambda c: (c[0] is None,
++                                        -(c[0][1] - c[0][0]) if c[0] else -len(c[1]),
++                                        rank[c[4]],
++                                        c[0][0] if c[0] else 0))
++
++            for _, _, _, list_key, _ in disease_ontologies:
++                section_data[list_key] = []
++            seen_ids = {list_key: set() for _, _, _, list_key, _ in disease_ontologies}
++            for span, mention, uri, number, onto, prefix, list_key, id_key in candidates:
++                if span is not None and any(span[0] < e and s < span[1] for s, e in taken_spans):
++                    continue
++                if span is None and mention.lower() in taken_texts:
++                    continue
++                if number in seen_ids[list_key]:
++                    continue
++                seen_ids[list_key].add(number)
++                if span is not None:
++                    taken_spans.append(span)
++                taken_texts.add(mention.lower())
++                if onto == 'do':
++                    uri = f"http://purl.obolibrary.org/obo/DOID_{number}"
++                entity = {'text': f"{mention} ({prefix}:{number})", id_key: uri}
++                if onto == 'ordo':
++                    entity['disease'] = mention
++                section_data[list_key].append(entity)
++
+         drug_data[section] = section_data
+         print(f"Updated section '{section}' with "
+               + ", ".join(f"{len(section_data[k])} {p}" for _, p, _, k, _ in disease_ontologies)
+diff --git a/database/graph_export.py b/database/graph_export.py
+index 1a22cb2d09..203c0d8ff8 100644
+--- a/database/graph_export.py
++++ b/database/graph_export.py
+@@ -3,7 +3,7 @@
+ # @file: graph_export.py                                                      #
+ # @description: Export Neo4j knowledge graph relationships to CSV files       #
+ # @date: December 2026                                                        #
+-# @version: 2.0                                                               #
++# @version: 2.2                                                               #
+ #                                                                             #
+ # Exports from the Neo4j knowledge graph:                                     #
+ #   - indicated.csv        : Drug -[has_indication]-> Disease                 #
+@@ -17,8 +17,14 @@
+ import csv
+ import logging
+ import os
++from pathlib import Path
+ from neo4j import GraphDatabase
+ 
++try:
++    from database.ontology_labels import load_labels    # inside Airflow
++except ImportError:
++    from ontology_labels import load_labels             # standalone run
++
+ try:
+     from database.knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,   # inside Airflow
+                                           REL_INDICATION, REL_CONTRAINDICATION)
+@@ -26,6 +32,8 @@ except ImportError:
+     from knowledge_graph import (EXCLUDED_DISEASE_IDS, DRUG_CANONICAL_IDS,            # standalone run
+                                  REL_INDICATION, REL_CONTRAINDICATION)
+ 
++ONTOLOGY_SOURCES = Path(__file__).resolve().parents[1] / "NER/ontologies/data/sources"
++DRUGBANK_VOCABULARY = Path(__file__).resolve().parents[1] / "NER/data/drugbank_vocabulary.csv"
+ 
+ # ---------------------------------------------------------------------------- #
+ # Queries
+@@ -89,7 +97,7 @@ RETURN x.id AS code, properties(x) AS props, [] AS years
+ def _write_attributes(path: str, rows: list, drug_columns: bool = True):
+     """One row per node: code, then every node property as a column (lists joined
+     with '|'), then the linked approval year(s) if any. Header included."""
+-    import csv
++
+     keys = sorted({k for r in rows for k in (r['props'] or {}) if k != 'id'})
+     with open(path, 'w', newline='', encoding='utf-8') as f:
+         w = csv.writer(f, lineterminator='\n')
+@@ -103,6 +111,58 @@ def _write_attributes(path: str, rows: list, drug_columns: bool = True):
+             w.writerow([r['code']] + cells + ([years, routes] if drug_columns else []))
+     return len(rows)
+ 
++def _relabel_diseases(path):
++    """v3.2 (10 Dec 2026): name = ontology label from the pinned NER files; the label text that
++    was matched is kept in matched_text; no drug-only columns."""
++    owl = [_one(p) for p in ("*_doid.owl", "*_hp.owl", "*_ORDO_en_*.owl")]
++    with open(path, encoding="utf-8") as f:
++        rows = list(csv.DictReader(f))
++    lab = load_labels([r["code"] for r in rows], owl)
++    missing = [r["code"] for r in rows if r["code"] not in lab]
++    if missing:
++        raise RuntimeError(f"{len(missing)} diseases without an ontology label: {missing[:10]}")
++    with open(path, "w", newline="", encoding="utf-8") as f:
++        w = csv.writer(f, lineterminator="\n")
++        w.writerow(["code", "name", "matched_text"])
++        for r in rows:
++            w.writerow([r["code"], lab[r["code"]], r["name"]])
++    print(f"diseases.csv: {len(rows)} names from the ontologies, "
++          f"{sum(lab[r['code']] != r['name'] for r in rows)} differ from the matched text")
++    
++def _one(pattern):
++    found = sorted(ONTOLOGY_SOURCES.glob(pattern))
++    if len(found) != 1:
++        raise RuntimeError(f"expected one {pattern} in {ONTOLOGY_SOURCES}, found {found}")
++    return str(found[0])
++
++
++def _relabel_drugs(path):
++    """v3.2 (10 Dec 2026): name = DrugBank common name (pinned vocabulary used by NER) or, for
++    ChEBI drugs, the ChEBI label; the name from the source label is kept as label_name.
++    organization and effectiveTime are dropped: they described one arbitrary label, and the
++    provenance files list every label. approval_year, approved_before_1982, routes are kept."""
++    with open(path, encoding="utf-8") as f:
++        rows = list(csv.DictReader(f))
++    names = {}
++    with open(DRUGBANK_VOCABULARY, encoding="utf-8") as f:
++        for r in csv.DictReader(f):
++            names[r["DrugBank ID"]] = r["Common name"]
++    chebi = [r["code"] for r in rows if r["code"].startswith("CHEBI:")]
++    if chebi:
++        names.update(load_labels(chebi, [_one("*_chebi_lite.owl")]))
++    missing = [r["code"] for r in rows if not names.get(r["code"])]
++    if missing:
++        raise RuntimeError(f"{len(missing)} drugs without a DrugBank or ChEBI name: {missing[:10]}")
++    cols = ["code", "name", "label_name", "approval_year", "approved_before_1982", "routes"]
++    with open(path, "w", newline="", encoding="utf-8") as f:
++        w = csv.writer(f, lineterminator="\n")
++        w.writerow(cols)
++        for r in rows:
++            w.writerow([r["code"], names[r["code"]], r.get("name", ""), r.get("approval_year", ""),
++                        r.get("approved_before_1982", ""), r.get("routes", "")])
++    print(f"drugs.csv: {len(rows)} names from DrugBank 5.1.13 / ChEBI ({len(chebi)} ChEBI); "
++          f"columns {', '.join(cols)}")
++
+ 
+ # ---------------------------------------------------------------------------- #
+ # Export function
+@@ -186,9 +246,11 @@ def export_graph_to_csv(uri: str,
+                 kept.append(r)
+             n = _write_attributes(os.path.join(output_dir, 'drugs.csv'), kept)
+             print(f"drugs.csv: {n} rows (of {len(drug_ids)} codes in the exports)")
++            _relabel_drugs(os.path.join(output_dir, 'drugs.csv'))
+             rows = session.run(QUERY_DISEASE_ATTRIBUTES, ids=sorted(disease_ids)).data()
+             n = _write_attributes(os.path.join(output_dir, 'diseases.csv'), rows, drug_columns=False)
+             print(f"diseases.csv: {n} rows (of {len(disease_ids)} codes in the exports)")
++            _relabel_diseases(os.path.join(output_dir, 'diseases.csv'))
+ 
+     finally:
+         driver.close()
+@@ -196,6 +258,7 @@ def export_graph_to_csv(uri: str,
+     return results
+ 
+ 
++
+ # ---------------------------------------------------------------------------- #
+ # Helper
+ # ---------------------------------------------------------------------------- #
+diff --git a/sample/make_sample.py b/sample/make_sample.py
+index f8611cb869..071437d00d 100644
+--- a/sample/make_sample.py
++++ b/sample/make_sample.py
+@@ -3,10 +3,11 @@
+ # @file: make_sample.py                                                       #
+ # @description: Build the MedJsonify test sample                              #
+ # @date: December 2026                                                        #
+-# @version: 3.0                                                               #
++# @version: 3.1                                                               #
+ #                                                                             #
+ # DailyMed: labels of the paper drugs (active ingredients or title) and       #
+-# labels with several versions, ALL their versions in all updates, in         #
++# labels with several versions, and v3.2 export cases (salt forms, gene      #
++# classes); ALL their versions in all updates, in                             #
+ # the DailyMed download layout. Orange / Purple Book: matching rows.          #
+ #                                                                             #
+ ###############################################################################
+@@ -83,11 +84,11 @@ def match_terms(text, terms):
+ # --------------------------------------------------------------------- XML ---
+ 
+ def label_info(path):
+-    """(drug terms in the ACTIVE ingredients or title, has inactive lactose)."""
++    """(drug terms in the ACTIVE ingredients or title, has inactive lactose, active ingredient names)."""
+     try:
+         root = ET.parse(path).getroot()
+     except ET.ParseError:
+-        return [], False
++        return [], False, ''
+     t = root.find(f'{NS}title')
+     title = ''.join(t.itertext()) if t is not None else ''
+     actives, lactose = [], False
+@@ -99,7 +100,7 @@ def label_info(path):
+             actives.append(text)
+         elif code == 'IACT' and 'lactose' in text.lower():
+             lactose = True
+-    return (match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)), lactose
++    return (match_terms(' '.join(actives), PAPER_DRUGS) or match_terms(title, PAPER_DRUGS)), lactose, ' '.join(actives)
+ 
+ 
+ def index_downloads(downloads: Path):
+@@ -118,23 +119,41 @@ def index_downloads(downloads: Path):
+                 index[h['set_id']].append((upd.name, xml.parent, xml, h['version']))
+     return [u.name for u in updates], index
+ 
++# v3.2 export rules: one label each whose ACTIVE ingredient name contains the text
++V32_CASES = {
++    'clindamycin palmitate': 'ChEBI salt form merged into DB01190; veto after the merge (colitis)',
++    'amphetamine aspartate': 'ChEBI salt form merged into DB00182',
++    'propylene glycol solvate': 'atorvastatin solvate (ChEBI) merged into DB01076',
++    'trametinib dimethyl sulfoxide': 'ChEBI form renamed to DB08911',
++    'osimertinib': 'EGFR named in the label: ORDO gene/protein class excluded at export',
++}
+ 
+ def select_xml(index, per_drug, multi_version):
+     """Chosen setIds with the reason, scanning updates newest first."""
+     chosen, per = {}, collections.Counter()
+     lactose_done = False
+     # newest version of each setId decides the drug terms
++    v32_done = set()
+     for set_id in sorted(index):
+         newest = max(index[set_id], key=lambda r: (r[3] or -1))
+-        terms, lactose = label_info(newest[2])
++        terms, lactose, actives = label_info(newest[2])
++        case = next((c for c in V32_CASES if c not in v32_done and c in actives.lower()), None)
+         new = [t for t in terms if per[t] < per_drug]
+-        if new:
++        if case:
++            chosen[set_id] = V32_CASES[case]
++            v32_done.add(case)
++            for t in terms:
++                per[t] += 1
++        elif new:
+             chosen[set_id] = ', '.join(terms)
+             for t in terms:
+                 per[t] += 1
+         elif not lactose_done and not terms and lactose:
+             chosen[set_id] = 'lactose as inactive ingredient (excipient filter)'
+             lactose_done = True
++    missing = [c for c in V32_CASES if c not in v32_done]
++    if missing:
++        print("v3.2 cases without a label in these downloads:", missing)
+     # labels present in more than one update / with more than one version
+     multi = [s for s in sorted(index) if len(index[s]) > 1 and s not in chosen]
+     for s in multi[:multi_version]:
