@@ -19,6 +19,7 @@
 [![Neo4j](https://img.shields.io/badge/Neo4j-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/)
 [![NLTK](https://img.shields.io/badge/NLTK-3776AB?logo=python&logoColor=fff)](https://www.nltk.org)
 [![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=fff)](https://pandas.pydata.org)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25065065.svg)](https://doi.org/10.5281/zenodo.25065065)
 
 ## Overview
 
